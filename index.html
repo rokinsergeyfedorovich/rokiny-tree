@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Рокины • Семейный архив и родословное древо</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Floating Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-kicker">СЕМЕЙНЫЙ АРХИВ • 1868–2026</span>
+      <h1 class="brand-title">Рокины, Кочуровы, Быковы, Шишкуновы</h1>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost-btn small" id="addPersonGlobalBtn" title="Добавить родственника">+ Персона</button>
+      <button class="ghost-btn small" id="exportGedcomBtn" title="Скачать обновлённый файл GEDCOM для FamyTale">↓ GEDCOM</button>
+      <div class="search-trigger" id="openSearchBtn" title="Быстрый поиск (Ctrl+K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Поиск...</span>
+        <kbd>Ctrl K</kbd>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <!-- VIEW 1: TREE (FAN CHART + CLASSIC FAMILY TREE + DIRECTORY) -->
+    <section id="view-tree" class="view active">
+      <div class="tree-toolbar">
+        <div class="segmented" id="treeModeToggle">
+          <button class="seg-btn active" data-mode="fan">Веерная диаграмма</button>
+          <button class="seg-btn" data-mode="classic">Семейное древо (ветви)</button>
+          <button class="seg-btn" data-mode="directory">Все персоны (<span id="totalPeopleCount">120</span>)</button>
+        </div>
+        <div class="fan-controls" id="fanControls">
+          <div class="gen-picker" id="genPickerWrap">
+            <span class="muted-label">Поколений:</span>
+            <button class="chip-btn" data-gen="3">3</button>
+            <button class="chip-btn" data-gen="4">4</button>
+            <button class="chip-btn active" data-gen="5">5</button>
+          </div>
+          <button class="chip-btn" id="mysteryToggleBtn" title="Подсветить предков с открытыми вопросами и запросами">● Белые пятна</button>
+          <button class="ghost-btn small" id="resetCenterBtn" style="display:none;">↺ К Сергею</button>
+        </div>
+        <div class="branch-legend" id="branchLegend">
+          <span class="legend-item"><i class="dot dot-rokin"></i>Рокины</span>
+          <span class="legend-item"><i class="dot dot-yumo"></i>Юмолайнены</span>
+          <span class="legend-item"><i class="dot dot-kochurov"></i>Кочуровы / Чивелевы</span>
+          <span class="legend-item"><i class="dot dot-bykov"></i>Быковы / Сенькины</span>
+          <span class="legend-item"><i class="dot dot-shishkunov"></i>Шишкуновы / Демидовы</span>
+        </div>
+      </div>
+
+      <!-- Mode A: Radial Fan Chart -->
+      <div id="fanViewport" class="fan-viewport">
+        <svg id="fanSvg" class="fan-svg" viewBox="-580 -580 1160 1160">
+          <g id="fanRoot"></g>
+        </svg>
+        <div class="zoom-controls">
+          <button id="zoomInBtn" title="Приблизить">+</button>
+          <button id="zoomOutBtn" title="Отдалить">−</button>
+          <button id="zoomResetBtn" title="Сбросить масштаб">↺</button>
+        </div>
+      </div>
+
+      <!-- Mode B: Classic Family Tree (with siblings & spouses!) -->
+      <div id="classicViewport" class="classic-viewport" style="display:none;">
+        <div class="classic-bar">
+          <span class="muted-label">Показаны предки, супруги, братья, сёстры и дети для: <strong id="classicFocusName"></strong></span>
+          <span class="muted-label">• Нажмите на любую карточку для открытия профиля или смены фокуса</span>
+        </div>
+        <div id="classicCanvas" class="classic-canvas"></div>
+      </div>
+
+      <!-- Mode C: All 120 Directory -->
+      <div id="directoryViewport" class="directory-viewport" style="display:none;">
+        <div class="dir-filters">
+          <input type="text" id="dirSearchInput" class="dir-input" placeholder="Фильтр по фамилии, имени или месту..." />
+          <div class="dir-chips" id="dirBranchChips">
+            <button class="chip-btn active" data-branch="all">Все ветви</button>
+            <button class="chip-btn" data-branch="paternal-rokin">Рокины</button>
+            <button class="chip-btn" data-branch="paternal-yumo">Юмолайнены</button>
+            <button class="chip-btn" data-branch="maternal-kochurov">Кочуровы / Чивелевы</button>
+            <button class="chip-btn" data-branch="maternal-bykov">Быковы / Сенькины</button>
+            <button class="chip-btn" data-branch="maternal-shishkunov">Шишкуновы / Демидовы</button>
+          </div>
+        </div>
+        <div id="directoryGrid" class="directory-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ARTIFACTS -->
+    <section id="view-artifacts" class="view">
+      <div class="page-wrap">
+        <div class="section-head">
+          <div>
+            <span class="kicker">АРХИВНЫЕ ДОКУМЕНТЫ И СКАНЫ</span>
+            <h2>Артефакты исследования</h2>
+            <p class="subtitle">Подтверждённые архивные карточки, военные донесения и рабочие гипотезы. В любую карточку можно загрузить реальный скан или фото с зумом.</p>
+          </div>
+          <div class="segmented" id="artifactFilter">
+            <button class="seg-btn active" data-filter="all">Все (6)</button>
+            <button class="seg-btn" data-filter="confirmed">Подтверждённые</button>
+            <button class="seg-btn" data-filter="hypothesis">Гипотезы</button>
+          </div>
+        </div>
+        <div id="artifactsGrid" class="artifacts-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: TIMELINE -->
+    <section id="view-timeline" class="view">
+      <div class="page-wrap narrow">
+        <div class="section-head">
+          <div>
+            <span class="kicker">1868 — 2006</span>
+            <h2>Хронология рода</h2>
+            <p class="subtitle">Ключевые даты жизни поколений на фоне истории XX века.</p>
+          </div>
+          <div class="dir-chips" id="timelineFilter">
+            <button class="chip-btn active" data-branch="all">Все ветви</button>
+            <button class="chip-btn" data-branch="maternal-kochurov">Кочуровы / Чивелевы</button>
+            <button class="chip-btn" data-branch="maternal-bykov">Быковы / Сенькины</button>
+            <button class="chip-btn" data-branch="maternal-shishkunov">Шишкуновы / Демидовы</button>
+            <button class="chip-btn" data-branch="paternal-rokin">Рокины</button>
+          </div>
+        </div>
+        <div id="timelineList" class="timeline-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PLACES & MIGRATION ROUTES (NO API KEY REQUIRED!) -->
+    <section id="view-places" class="view">
+      <div class="places-layout">
+        <div class="map-stage">
+          <div class="map-floating-bar">
+            <div class="segmented" id="mapEngineToggle">
+              <button class="seg-btn active" data-engine="osm">Карта OpenStreetMap</button>
+              <button class="seg-btn" data-engine="svg">Схема миграций (офлайн)</button>
+            </div>
+            <label class="route-toggle">
+              <input type="checkbox" id="showRoutesCheck" checked />
+              <span>Пути поколений (7 маршрутов)</span>
+            </label>
+          </div>
+          <div id="placesMap" class="places-map"></div>
+          <div id="svgMapContainer" class="svg-map-container" style="display:none;"></div>
+        </div>
+        <aside class="places-sidebar" id="placesSidebar">
+          <div class="places-sidebar-head">
+            <span class="kicker">ГЕОГРАФИЯ И МИГРАЦИИ</span>
+            <h3>11 ключевых точек</h3>
+            <p class="muted-small">Нажмите на точку или маршрут</p>
+          </div>
+          <div id="routesMiniList" class="routes-mini"></div>
+          <div id="placesList" class="places-list"></div>
+          <div id="placeDetail" class="place-detail" style="display:none;"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ARCHIVE INQUIRY TRACKER (NEW!) -->
+    <section id="view-inquiries" class="view">
+      <div class="page-wrap">
+        <div class="section-head">
+          <div>
+            <span class="kicker">ТРЕКЕР АРХИВНОГО ПОИСКА</span>
+            <h2>Запросы и переписка с архивами</h2>
+            <p class="subtitle">Все 12 отправленных писем, план похода в ЦГИА СПб, ЗАГС и Arolsen Archives. Статусы сохраняются локально в браузере.</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div class="segmented" id="inquiryFilter">
+              <button class="seg-btn active" data-status="all">Все</button>
+              <button class="seg-btn" data-status="sent">Отправлено</button>
+              <button class="seg-btn" data-status="done">Получено</button>
+              <button class="seg-btn" data-status="planned">В планах</button>
+            </div>
+            <button class="primary-btn auto-w" id="addInquiryBtn">+ Добавить запрос</button>
+          </div>
+        </div>
+        <div id="inquiriesGrid" class="inquiries-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: SUMMARY (BOOK-LIKE NARRATIVE) -->
+    <section id="view-summary" class="view">
+      <div class="summary-layout">
+        <nav class="summary-toc">
+          <span class="kicker">СОДЕРЖАНИЕ</span>
+          <div id="summaryTocList"></div>
+          <div class="summary-actions">
+            <button class="primary-btn" onclick="window.print()">Печать / Сохранить PDF</button>
+          </div>
+        </nav>
+        <article class="summary-book" id="summaryBook"></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Bottom-Left Navigation Pill -->
+  <nav class="floating-nav" id="mainNav">
+    <button class="nav-pill active" data-view="tree">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+      <span>Древо</span>
+    </button>
+    <button class="nav-pill" data-view="artifacts">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+      <span>Артефакты</span>
+    </button>
+    <button class="nav-pill" data-view="timeline">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M12 7h6M12 12H6M12 17h6"/></svg>
+      <span>Хронология</span>
+    </button>
+    <button class="nav-pill" data-view="places">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <span>Карта</span>
+    </button>
+    <button class="nav-pill" data-view="inquiries">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+      <span>Запросы</span>
+    </button>
+    <button class="nav-pill" data-view="summary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Летопись</span>
+    </button>
+  </nav>
+
+  <!-- Right Slide-Over Person Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="personDrawer" class="person-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-head-left">
+        <label class="avatar-upload" id="drawerAvatarWrap" title="Нажмите, чтобы загрузить фото предка">
+          <img id="drawerAvatarImg" style="display:none;" alt="Фото" />
+          <span id="drawerAvatarInitials">СР</span>
+          <input type="file" id="personPhotoInput" accept="image/*" style="display:none;" />
+        </label>
+        <div>
+          <span id="drawerBranchBadge" class="badge"></span>
+          <h2 id="drawerName" class="drawer-name"></h2>
+          <div id="drawerDates" class="drawer-dates"></div>
+        </div>
+      </div>
+      <button id="closeDrawerBtn" class="icon-btn" title="Закрыть">✕</button>
+    </div>
+    <div class="drawer-subactions">
+      <button id="drawerCenterBtn" class="ghost-btn small">◎ Сделать центром</button>
+      <button id="drawerEditBtn" class="ghost-btn small">✎ Редактировать</button>
+    </div>
+    <div class="drawer-tabs" id="drawerTabs">
+      <button class="dtab active" data-tab="story">История</button>
+      <button class="dtab" data-tab="family">Семья</button>
+      <button class="dtab" data-tab="sources">Источники</button>
+      <button class="dtab" data-tab="notes">Заметки</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- Dark Archival Artifact Lightbox (with Scan Upload & Zoom!) -->
+  <div id="lightboxModal" class="lightbox-modal" aria-hidden="true">
+    <div class="lightbox-inner">
+      <button id="closeLightboxBtn" class="lightbox-close" title="Закрыть (Esc)">✕</button>
+      <div class="lightbox-left" id="lightboxLeft"></div>
+      <div class="lightbox-right" id="lightboxRight"></div>
+    </div>
+  </div>
+
+  <!-- Add Person / Edit Modal -->
+  <div id="editModal" class="search-modal" aria-hidden="true">
+    <div class="search-box modal-form-box">
+      <div class="modal-head">
+        <h3 id="editModalTitle">Добавить родственника</h3>
+        <button class="icon-btn" id="closeEditModalBtn">✕</button>
+      </div>
+      <form id="editPersonForm" class="modal-form">
+        <input type="hidden" id="epId" />
+        <label>ФИО *<input type="text" id="epName" required placeholder="Например: Кочуров Александр ..." /></label>
+        <div class="form-row-2">
+          <label>Пол
+            <select id="epSex"><option value="M">Мужской</option><option value="F">Женский</option></select>
+          </label>
+          <label>Ветвь
+            <select id="epBranch">
+              <option value="paternal-rokin">Рокины</option>
+              <option value="paternal-yumo">Юмолайнены / Прохоровы</option>
+              <option value="maternal-kochurov">Кочуровы / Чивелевы</option>
+              <option value="maternal-bykov">Быковы / Мичковы / Сенькины</option>
+              <option value="maternal-shishkunov">Шишкуновы / Демидовы</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label>Дата рождения<input type="text" id="epBirthDate" placeholder="20 мая 1920" /></label>
+          <label>Место рождения<input type="text" id="epBirthPlace" placeholder="с. Карабаевка, Ульяновская обл." /></label>
+        </div>
+        <div class="form-row-2">
+          <label>Дата смерти<input type="text" id="epDeathDate" placeholder="3 окт. 1983" /></label>
+          <label>Место смерти<input type="text" id="epDeathPlace" placeholder="пос. Колово" /></label>
+        </div>
+        <div id="epRelationWrap" class="form-row-2">
+          <label>Связать с персоной
+            <select id="epRelTarget"><option value="">— без привязки —</option></select>
+          </label>
+          <label>Кем приходится
+            <select id="epRelType">
+              <option value="parent">Родитель для выбранной</option>
+              <option value="child">Ребёнок выбранной</option>
+              <option value="spouse">Супруг / супруга</option>
+            </select>
+          </label>
+        </div>
+        <label>Биография / подтверждённые факты<textarea id="epStory" rows="3"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="cancelEditBtn">Отмена</button>
+          <button type="submit" class="primary-btn auto-w">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Search Command Modal (Ctrl+K) -->
+  <div id="searchModal" class="search-modal" aria-hidden="true">
+    <div class="search-box">
+      <div class="search-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="globalSearchInput" placeholder="Введите имя, фамилию, село или год..." autocomplete="off" />
+        <kbd>Esc</kbd>
+      </div>
+      <div id="globalSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
