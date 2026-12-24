@@ -1,0 +1,1020 @@
+(function () {
+  const BASE = window.FAMILY_DATA;
+  // Clone mutable data and merge localStorage overrides
+  const PEOPLE = JSON.parse(JSON.stringify(BASE.people));
+  const FAMILIES = JSON.parse(JSON.stringify(BASE.families));
+  const ARTIFACTS = BASE.artifacts;
+  const TIMELINE = BASE.timeline;
+  const PLACES = BASE.places;
+  const ROUTES = BASE.routes || [];
+  const CHAPTERS = BASE.chapters;
+  let INQUIRIES = JSON.parse(JSON.stringify(BASE.inquiries || []));
+
+  try {
+    const savedPeople = JSON.parse(localStorage.getItem('rokin_custom_people') || '{}');
+    Object.keys(savedPeople).forEach(k => { PEOPLE[k] = Object.assign(PEOPLE[k] || {}, savedPeople[k]); });
+    const savedFams = JSON.parse(localStorage.getItem('rokin_custom_fams') || '{}');
+    Object.keys(savedFams).forEach(k => { FAMILIES[k] = savedFams[k]; });
+    const savedInq = JSON.parse(localStorage.getItem('rokin_custom_inquiries') || 'null');
+    if (Array.isArray(savedInq) && savedInq.length) INQUIRIES = savedInq;
+  } catch (e) { console.warn('Storage load:', e); }
+
+  function saveCustomData() {
+    localStorage.setItem('rokin_custom_people', JSON.stringify(PEOPLE));
+    localStorage.setItem('rokin_custom_fams', JSON.stringify(FAMILIES));
+  }
+  function saveInquiries() {
+    localStorage.setItem('rokin_custom_inquiries', JSON.stringify(INQUIRIES));
+  }
+
+  const BRANCH_META = {
+    'root': { label: 'Центр древа', fill: '#2D4A3E', ink: '#FFFFFF' },
+    'paternal-rokin': { label: 'Отцовская • Рокины', fill: '#C8D9E6', ink: '#264860' },
+    'paternal-yumo': { label: 'Отцовская • Юмолайнены / Прохоровы', fill: '#CBE0CE', ink: '#2B5734' },
+    'maternal-kochurov': { label: 'Материнская • Кочуровы / Чивелевы', fill: '#EDE0C8', ink: '#7A4F1E' },
+    'maternal-bykov': { label: 'Материнская • Быковы / Мичковы / Сенькины', fill: '#EBD3CA', ink: '#7E3A28' },
+    'maternal-shishkunov': { label: 'Материнская • Шишкуновы / Демидовы', fill: '#DFD4E6', ink: '#533666' },
+    'other': { label: 'Боковая ветвь', fill: '#E6E2DA', ink: '#4A4A46' }
+  };
+
+  let state = {
+    view: 'tree',
+    treeMode: 'fan',
+    centerId: BASE.rootId,
+    maxGen: 5,
+    mysteryMode: false,
+    zoom: 1, panX: 0, panY: 0,
+    selectedPersonId: null,
+    drawerTab: 'story',
+    dirBranch: 'all', dirQuery: '',
+    artifactFilter: 'all',
+    timelineBranch: 'all',
+    inquiryFilter: 'all',
+    mapEngine: 'osm',
+    showRoutes: true,
+    mapInitialized: false,
+    mapInstance: null,
+    routeLayer: null,
+    markers: {},
+    scanZoom: 1
+  };
+
+  function updatePeopleCount() {
+    document.getElementById('totalPeopleCount').textContent = Object.keys(PEOPLE).length;
+  }
+
+  // --- Navigation ---
+  document.querySelectorAll('#mainNav .nav-pill').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  function switchView(viewName) {
+    state.view = viewName;
+    document.querySelectorAll('#mainNav .nav-pill').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+    if (viewName === 'places') initMap();
+    if (viewName === 'inquiries') renderInquiries();
+  }
+
+  // --- Tree Mode & Controls ---
+  updatePeopleCount();
+  document.querySelectorAll('#treeModeToggle .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.treeMode = btn.dataset.mode;
+      document.querySelectorAll('#treeModeToggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('fanViewport').style.display = state.treeMode === 'fan' ? 'block' : 'none';
+      document.getElementById('classicViewport').style.display = state.treeMode === 'classic' ? 'block' : 'none';
+      document.getElementById('directoryViewport').style.display = state.treeMode === 'directory' ? 'block' : 'none';
+      document.getElementById('genPickerWrap').style.display = state.treeMode === 'fan' ? 'flex' : 'none';
+      document.getElementById('branchLegend').style.display = state.treeMode === 'directory' ? 'none' : 'flex';
+      if (state.treeMode === 'fan') renderFanChart();
+      if (state.treeMode === 'classic') renderClassicTree();
+      if (state.treeMode === 'directory') renderDirectory();
+    });
+  });
+
+  document.querySelectorAll('.gen-picker .chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.maxGen = parseInt(btn.dataset.gen, 10);
+      document.querySelectorAll('.gen-picker .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderFanChart();
+    });
+  });
+
+  document.getElementById('mysteryToggleBtn').addEventListener('click', e => {
+    state.mysteryMode = !state.mysteryMode;
+    e.currentTarget.classList.toggle('active', state.mysteryMode);
+    if (state.treeMode === 'fan') renderFanChart();
+    if (state.treeMode === 'classic') renderClassicTree();
+  });
+
+  document.getElementById('resetCenterBtn').addEventListener('click', () => {
+    state.centerId = BASE.rootId;
+    document.getElementById('resetCenterBtn').style.display = 'none';
+    renderFanChart();
+    if (state.treeMode === 'classic') renderClassicTree();
+  });
+
+  // --- Pan & Zoom for Fan Chart ---
+  const fanRoot = document.getElementById('fanRoot');
+  const fanViewport = document.getElementById('fanViewport');
+  function applyTransform() {
+    fanRoot.setAttribute('transform', `translate(${state.panX}, ${state.panY}) scale(${state.zoom})`);
+  }
+  document.getElementById('zoomInBtn').addEventListener('click', () => { state.zoom = Math.min(2.6, state.zoom * 1.18); applyTransform(); });
+  document.getElementById('zoomOutBtn').addEventListener('click', () => { state.zoom = Math.max(0.45, state.zoom / 1.18); applyTransform(); });
+  document.getElementById('zoomResetBtn').addEventListener('click', () => { state.zoom = 1; state.panX = 0; state.panY = 0; applyTransform(); });
+
+  let isDragging = false, dragStart = { x: 0, y: 0 };
+  fanViewport.addEventListener('mousedown', e => {
+    if (e.target.closest('.zoom-controls')) return;
+    isDragging = true; dragStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
+  });
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    state.panX = e.clientX - dragStart.x;
+    state.panY = e.clientY - dragStart.y;
+    applyTransform();
+  });
+  window.addEventListener('mouseup', () => { isDragging = false; });
+  fanViewport.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.09 : 0.92;
+    state.zoom = Math.max(0.45, Math.min(2.6, state.zoom * factor));
+    applyTransform();
+  }, { passive: false });
+
+  // --- Radial Fan Chart (SVG) ---
+  function polarToCartesian(r, angleDeg) {
+    const rad = (angleDeg - 90) * Math.PI / 180;
+    return { x: r * Math.cos(rad), y: r * Math.sin(rad) };
+  }
+  function arcPath(rInner, rOuter, startAngle, endAngle) {
+    const p1 = polarToCartesian(rOuter, startAngle);
+    const p2 = polarToCartesian(rOuter, endAngle);
+    const p3 = polarToCartesian(rInner, endAngle);
+    const p4 = polarToCartesian(rInner, startAngle);
+    const largeArc = (endAngle - startAngle) > 180 ? 1 : 0;
+    return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
+  }
+  function collectAncestors(centerId, maxGen) {
+    const nodes = [];
+    function walk(id, gen, idx) {
+      if (gen > maxGen || !id || !PEOPLE[id]) return;
+      const p = PEOPLE[id];
+      nodes.push({ id, person: p, gen, idx });
+      if (gen < maxGen) {
+        const famId = Object.keys(FAMILIES).find(fid => (FAMILIES[fid].chil || []).includes(id)) || null;
+        if (famId) {
+          const fam = FAMILIES[famId];
+          if (fam.husb) walk(fam.husb, gen + 1, idx * 2);
+          if (fam.wife) walk(fam.wife, gen + 1, idx * 2 + 1);
+        } else if (p.parents && p.parents.length) {
+          if (p.parents[0]) walk(p.parents[0], gen + 1, idx * 2);
+          if (p.parents[1]) walk(p.parents[1], gen + 1, idx * 2 + 1);
+        }
+      }
+    }
+    walk(centerId, 0, 0);
+    return nodes;
+  }
+  function shortName(fullName, maxLen) {
+    if (!fullName || fullName === 'Имя неизвестно') return '?';
+    const parts = fullName.split(' ');
+    if (fullName.length <= maxLen) return fullName;
+    if (parts.length >= 3) return parts[0] + ' ' + parts[2];
+    return fullName.slice(0, maxLen - 1) + '…';
+  }
+  function isMystery(p) {
+    return p.mystery || (p.hypotheses && p.hypotheses.length > 0) || p.name === 'Имя неизвестно';
+  }
+
+  function renderFanChart() {
+    fanRoot.innerHTML = '';
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const nodes = collectAncestors(state.centerId, state.maxGen);
+    const ringRadii = [0, 74, 150, 232, 326, 428, 536];
+
+    for (let g = 1; g <= state.maxGen; g++) {
+      const circle = document.createElementNS(SVG_NS, 'circle');
+      circle.setAttribute('r', ringRadii[g + 1]);
+      circle.setAttribute('fill', 'none');
+      circle.setAttribute('stroke', '#E5DFD3');
+      circle.setAttribute('stroke-dasharray', '3 5');
+      fanRoot.appendChild(circle);
+    }
+
+    nodes.forEach(node => {
+      const p = node.person;
+      const meta = BRANCH_META[p.branch] || BRANCH_META.other;
+      const gEl = document.createElementNS(SVG_NS, 'g');
+      let cls = 'fan-wedge';
+      if (state.mysteryMode) {
+        if (isMystery(p)) cls += ' mystery-hl';
+        else if (node.gen > 0) cls += ' dimmed';
+      }
+      gEl.setAttribute('class', cls);
+      gEl.addEventListener('click', () => openPersonDrawer(p.id));
+
+      if (node.gen === 0) {
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('r', ringRadii[1] - 3);
+        c.setAttribute('fill', '#2D4A3E');
+        c.setAttribute('stroke', '#FAF8F4');
+        c.setAttribute('stroke-width', '3');
+        gEl.appendChild(c);
+
+        const parts = p.name.split(' ');
+        const t1 = document.createElementNS(SVG_NS, 'text');
+        t1.setAttribute('y', -6); t1.setAttribute('text-anchor', 'middle');
+        t1.setAttribute('fill', '#FFFFFF'); t1.setAttribute('font-size', '13.5');
+        t1.setAttribute('font-family', 'Cormorant Garamond, Georgia, serif'); t1.setAttribute('font-weight', '700');
+        t1.textContent = parts.slice(0, 2).join(' ');
+        gEl.appendChild(t1);
+
+        const t2 = document.createElementNS(SVG_NS, 'text');
+        t2.setAttribute('y', 12); t2.setAttribute('text-anchor', 'middle');
+        t2.setAttribute('fill', '#DCE8E2'); t2.setAttribute('font-size', '12.5');
+        t2.setAttribute('font-family', 'Cormorant Garamond, Georgia, serif');
+        t2.textContent = parts[2] || (p.birthYear ? 'р. ' + p.birthYear : '');
+        gEl.appendChild(t2);
+      } else {
+        const count = Math.pow(2, node.gen);
+        const step = 360 / count;
+        const startA = node.idx * step + 0.35;
+        const endA = (node.idx + 1) * step - 0.35;
+        const rIn = ringRadii[node.gen] + 2;
+        const rOut = ringRadii[node.gen + 1] - 2;
+
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', arcPath(rIn, rOut, startA, endA));
+        path.setAttribute('fill', meta.fill);
+        path.setAttribute('stroke', '#FAF8F4');
+        path.setAttribute('stroke-width', '1.5');
+        gEl.appendChild(path);
+
+        const midA = (startA + endA) / 2;
+        const midR = (rIn + rOut) / 2;
+        const pos = polarToCartesian(midR, midA);
+        const textG = document.createElementNS(SVG_NS, 'g');
+        let rot = midA;
+        if (node.gen >= 4) { rot = midA - 90; if (midA > 180) rot = midA + 90; }
+        else { if (midA > 90 && midA < 270) rot = midA + 180; }
+        textG.setAttribute('transform', `translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
+
+        const fontSize = node.gen <= 2 ? 12 : node.gen === 3 ? 10.5 : node.gen === 4 ? 9.5 : 8.5;
+        const maxLen = node.gen <= 2 ? 22 : node.gen === 3 ? 18 : 15;
+        const label = document.createElementNS(SVG_NS, 'text');
+        label.setAttribute('class', 'fan-label');
+        label.setAttribute('text-anchor', 'middle'); label.setAttribute('dominant-baseline', 'central');
+        label.setAttribute('y', p.birthYear || p.deathYear ? -5.5 : 0);
+        label.setAttribute('fill', meta.ink); label.setAttribute('font-size', fontSize);
+        label.textContent = shortName(p.name, maxLen);
+        textG.appendChild(label);
+
+        if (p.birthYear || p.deathYear) {
+          const yr = document.createElementNS(SVG_NS, 'text');
+          yr.setAttribute('class', 'fan-sublabel');
+          yr.setAttribute('text-anchor', 'middle'); yr.setAttribute('dominant-baseline', 'central');
+          yr.setAttribute('y', 6.5); yr.setAttribute('fill', meta.ink);
+          yr.setAttribute('font-size', Math.max(7.5, fontSize - 1.5));
+          yr.textContent = `${p.birthYear || '?'}–${p.deathYear || ''}`.replace(/–$/, '');
+          textG.appendChild(yr);
+        }
+
+        if (isMystery(p)) {
+          const hPos = polarToCartesian(rOut - 8, midA);
+          const dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', hPos.x.toFixed(1)); dot.setAttribute('cy', hPos.y.toFixed(1));
+          dot.setAttribute('r', '3.5'); dot.setAttribute('fill', '#8C4A32');
+          gEl.appendChild(dot);
+        }
+        gEl.appendChild(textG);
+      }
+      fanRoot.appendChild(gEl);
+    });
+    applyTransform();
+  }
+
+  // --- Classic Family Tree (with Siblings, Aunts/Uncles, Spouses, Children) ---
+  function getSiblings(id) {
+    const p = PEOPLE[id];
+    if (!p || !p.parents.length) return [];
+    const sibs = new Set();
+    p.parents.forEach(pid => {
+      if (PEOPLE[pid]) (PEOPLE[pid].children || []).forEach(c => { if (c !== id) sibs.add(c); });
+    });
+    return Array.from(sibs);
+  }
+
+  function renderClassicTree() {
+    const focus = PEOPLE[state.centerId];
+    if (!focus) return;
+    document.getElementById('classicFocusName').textContent = focus.name;
+
+    const parents = (focus.parents || []).map(id => ({ id, role: PEOPLE[id]?.sex === 'F' ? 'Мать' : 'Отец' }));
+    const grandparents = [];
+    parents.forEach(pr => {
+      (PEOPLE[pr.id]?.parents || []).forEach(gp => grandparents.push({ id: gp, role: 'Дед / Бабушка' }));
+    });
+    const greatGrandparents = [];
+    grandparents.forEach(gp => {
+      (PEOPLE[gp.id]?.parents || []).forEach(ggp => greatGrandparents.push({ id: ggp, role: 'Прадед / Прабабушка' }));
+    });
+
+    const parentSiblings = [];
+    parents.forEach(pr => {
+      getSiblings(pr.id).forEach(s => parentSiblings.push({ id: s, role: 'Дядя / Тётя' }));
+    });
+
+    const selfRow = [{ id: focus.id, role: 'В фокусе', isFocus: true }];
+    (focus.spouses || []).forEach(s => selfRow.push({ id: s, role: 'Супруг / Супруга' }));
+    getSiblings(focus.id).forEach(s => selfRow.push({ id: s, role: 'Брат / Сестра' }));
+
+    const childrenRow = (focus.children || []).map(c => ({ id: c, role: 'Ребёнок' }));
+
+    const bands = [
+      { title: 'Прадеды и прабабушки (+3)', items: greatGrandparents },
+      { title: 'Дедушки и бабушки (+2)', items: grandparents },
+      { title: 'Родители, дяди и тёти (+1)', items: [...parents, ...parentSiblings] },
+      { title: 'Текущее поколение (супруги, братья и сёстры)', items: selfRow },
+      { title: 'Дети (−1)', items: childrenRow }
+    ].filter(b => b.items.length > 0);
+
+    const canvas = document.getElementById('classicCanvas');
+    canvas.innerHTML = bands.map(b => {
+      const seen = new Set();
+      const uniq = b.items.filter(it => it.id && PEOPLE[it.id] && !seen.has(it.id) && seen.add(it.id));
+      return `
+        <div class="gen-band">
+          <div class="gen-band-title">${b.title}</div>
+          <div class="gen-row">
+            ${uniq.map(it => {
+              const p = PEOPLE[it.id];
+              const bm = BRANCH_META[p.branch] || BRANCH_META.other;
+              const myst = state.mysteryMode && isMystery(p) ? ' mystery-node' : '';
+              const foc = it.isFocus ? ' focus-node' : '';
+              const yrs = [p.birthYear, p.deathYear].filter(Boolean).join('–');
+              return `
+                <div class="tree-node-card${foc}${myst}" style="border-left-color:${bm.ink}" data-id="${p.id}">
+                  <div class="role-tag">${it.role}</div>
+                  <h5>${p.name}</h5>
+                  <div class="sub">${yrs || 'Даты уточняются'}${p.birthPlace ? ' • ' + p.birthPlace : ''}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    canvas.querySelectorAll('.tree-node-card').forEach(card => {
+      card.addEventListener('click', () => openPersonDrawer(card.dataset.id));
+    });
+  }
+
+  // --- Directory View ---
+  document.getElementById('dirSearchInput').addEventListener('input', e => { state.dirQuery = e.target.value.trim().toLowerCase(); renderDirectory(); });
+  document.querySelectorAll('#dirBranchChips .chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.dirBranch = btn.dataset.branch;
+      document.querySelectorAll('#dirBranchChips .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderDirectory();
+    });
+  });
+  function renderDirectory() {
+    const grid = document.getElementById('directoryGrid');
+    const list = Object.values(PEOPLE).filter(p => {
+      if (state.dirBranch !== 'all' && p.branch !== state.dirBranch) return false;
+      if (state.dirQuery) {
+        const hay = `${p.name} ${p.birthPlace} ${p.deathPlace} ${p.birthDate} ${p.story}`.toLowerCase();
+        if (!hay.includes(state.dirQuery)) return false;
+      }
+      return true;
+    }).sort((a, b) => ((b.story ? 2 : 0) + (b.hypotheses?.length ? 1 : 0)) - ((a.story ? 2 : 0) + (a.hypotheses?.length ? 1 : 0)) || a.name.localeCompare(b.name, 'ru'));
+
+    grid.innerHTML = list.map(p => {
+      const bm = BRANCH_META[p.branch] || BRANCH_META.other;
+      const dates = [p.birthDate ? 'р. ' + p.birthDate : '', p.deathDate ? 'ум. ' + p.deathDate : ''].filter(Boolean).join(' • ');
+      return `
+        <div class="person-card" data-id="${p.id}">
+          <div class="person-card-top"><h4>${p.name}</h4><span class="dot" style="background:${bm.ink}; margin-top:6px;"></span></div>
+          <div class="meta">${dates || bm.label}</div>
+          ${p.birthPlace ? `<div class="meta">📍 ${p.birthPlace}</div>` : ''}
+          ${p.hypotheses?.length ? `<div class="hyp-dot">● Есть архивные гипотезы (${p.hypotheses.length})</div>` : ''}
+        </div>
+      `;
+    }).join('');
+    grid.querySelectorAll('.person-card').forEach(c => c.addEventListener('click', () => openPersonDrawer(c.dataset.id)));
+  }
+
+  // --- Person Slide-Over Drawer + Avatar Photo Upload ---
+  const drawer = document.getElementById('personDrawer');
+  const backdrop = document.getElementById('drawerBackdrop');
+
+  function getInitials(name) {
+    return (name || '?').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  }
+
+  function openPersonDrawer(id) {
+    const p = PEOPLE[id];
+    if (!p) return;
+    state.selectedPersonId = id;
+    const bm = BRANCH_META[p.branch] || BRANCH_META.other;
+    const badge = document.getElementById('drawerBranchBadge');
+    badge.textContent = bm.label; badge.style.background = bm.fill; badge.style.color = bm.ink;
+
+    const savedPhoto = localStorage.getItem('rokin_photo_' + id);
+    const imgEl = document.getElementById('drawerAvatarImg');
+    const initEl = document.getElementById('drawerAvatarInitials');
+    if (savedPhoto) { imgEl.src = savedPhoto; imgEl.style.display = 'block'; initEl.style.display = 'none'; }
+    else { imgEl.style.display = 'none'; initEl.style.display = 'block'; initEl.textContent = getInitials(p.name); }
+
+    document.getElementById('drawerName').textContent = p.name;
+    const lines = [];
+    if (p.birthDate || p.birthPlace) lines.push(`Рождение: ${[p.birthDate, p.birthPlace].filter(Boolean).join(', ')}`);
+    if (p.deathDate || p.deathPlace) lines.push(`Уход: ${[p.deathDate, p.deathPlace].filter(Boolean).join(', ')}`);
+    if (p.occu) lines.push(`Деятельность: ${p.occu}`);
+    document.getElementById('drawerDates').innerHTML = lines.join('<br>') || 'Даты уточняются в архивах';
+
+    drawer.classList.add('open');
+    backdrop.classList.add('open');
+    renderDrawerTab();
+  }
+
+  document.getElementById('personPhotoInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file || !state.selectedPersonId) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = 220; canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const min = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - min)/2, (img.height - min)/2, min, min, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        localStorage.setItem('rokin_photo_' + state.selectedPersonId, dataUrl);
+        openPersonDrawer(state.selectedPersonId);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); }
+  document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+
+  document.getElementById('drawerCenterBtn').addEventListener('click', () => {
+    if (!state.selectedPersonId) return;
+    state.centerId = state.selectedPersonId;
+    document.getElementById('resetCenterBtn').style.display = state.centerId === BASE.rootId ? 'none' : 'inline-block';
+    switchView('tree');
+    renderFanChart();
+    if (state.treeMode === 'classic') renderClassicTree();
+    closeDrawer();
+  });
+
+  document.getElementById('drawerEditBtn').addEventListener('click', () => {
+    if (state.selectedPersonId) openEditModal(state.selectedPersonId);
+  });
+
+  document.querySelectorAll('#drawerTabs .dtab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      state.drawerTab = tab.dataset.tab;
+      document.querySelectorAll('#drawerTabs .dtab').forEach(t => t.classList.toggle('active', t === tab));
+      renderDrawerTab();
+    });
+  });
+
+  function renderDrawerTab() {
+    const p = PEOPLE[state.selectedPersonId];
+    const body = document.getElementById('drawerBody');
+    if (!p) return;
+
+    if (state.drawerTab === 'story') {
+      let html = p.story
+        ? `<div style="margin-bottom:10px;"><span class="badge badge-confirmed">Подтверждённые сведения</span></div><p>${p.story}</p>`
+        : `<p style="color:var(--ink-muted)">Биография ещё не заполнена. Нажмите «✎ Редактировать», чтобы добавить сведения.</p>`;
+      (p.hypotheses || []).forEach(h => { html += `<div class="callout-hyp"><strong>Исследовательская гипотеза / зацепка</strong>${h}</div>`; });
+      const relInq = INQUIRIES.filter(q => (q.people || []).includes(p.id));
+      if (relInq.length) {
+        html += `<h4 style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-muted);margin:16px 0 8px;">Активные архивные запросы</h4>`;
+        html += relInq.map(q => `<div class="source-li">✉ <strong>${q.archive}</strong> (${q.date}) — ${q.topic}</div>`).join('');
+      }
+      body.innerHTML = html;
+    } else if (state.drawerTab === 'family') {
+      const renderGroup = (title, ids) => {
+        if (!ids || !ids.length) return '';
+        return `<div class="rel-group"><h4>${title}</h4>` + ids.map(rid => {
+          const r = PEOPLE[rid]; if (!r) return '';
+          return `<button class="rel-btn" data-id="${rid}"><span>${r.name}</span><span style="font-size:12px;color:var(--ink-muted)">${r.birthYear || ''} →</span></button>`;
+        }).join('') + `</div>`;
+      };
+      const sibs = getSiblings(p.id);
+      body.innerHTML = renderGroup('Родители', p.parents) + renderGroup('Супруг / Супруга', p.spouses) + renderGroup('Братья и сёстры', sibs) + renderGroup('Дети', p.children) || '<p style="color:var(--ink-muted)">Связи не указаны.</p>';
+      body.querySelectorAll('.rel-btn').forEach(b => b.addEventListener('click', () => openPersonDrawer(b.dataset.id)));
+    } else if (state.drawerTab === 'sources') {
+      const linkedArts = ARTIFACTS.filter(a => a.people.includes(p.id));
+      let html = (p.sources || []).map(s => `<div class="source-li">📄 ${s}</div>`).join('');
+      if (linkedArts.length) {
+        html += `<h4 style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-muted);margin:16px 0 8px;">Связанные артефакты</h4>`;
+        html += linkedArts.map(a => `<button class="rel-btn art-jump" data-art="${a.id}"><span>${a.title}</span><span>Открыть →</span></button>`).join('');
+      }
+      body.innerHTML = html;
+      body.querySelectorAll('.art-jump').forEach(b => b.addEventListener('click', () => {
+        const art = ARTIFACTS.find(x => x.id === b.dataset.art);
+        if (art) openLightbox(art);
+      }));
+    } else if (state.drawerTab === 'notes') {
+      const key = 'rokin_note_' + p.id;
+      const saved = localStorage.getItem(key) || '';
+      body.innerHTML = `
+        <p style="font-size:12.5px;color:var(--ink-muted);margin-bottom:10px;">Личные заметки сохраняются автоматически.</p>
+        <textarea id="personNoteArea" class="note-area" placeholder="Запишите воспоминания родных...">${saved}</textarea>
+        <div id="noteSavedMsg" style="font-size:12px;color:var(--accent);margin-top:8px;opacity:0;transition:.2s;">✓ Сохранено</div>
+      `;
+      const area = document.getElementById('personNoteArea');
+      area.addEventListener('input', () => {
+        localStorage.setItem(key, area.value);
+        const msg = document.getElementById('noteSavedMsg');
+        msg.style.opacity = '1'; setTimeout(() => { msg.style.opacity = '0'; }, 1200);
+      });
+    }
+  }
+
+  // --- Add / Edit Person Modal & GEDCOM Export ---
+  const editModal = document.getElementById('editModal');
+  function openEditModal(editId) {
+    const sel = document.getElementById('epRelTarget');
+    sel.innerHTML = '<option value="">— без привязки —</option>' + Object.values(PEOPLE).sort((a,b) => a.name.localeCompare(b.name, 'ru')).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    if (editId && PEOPLE[editId]) {
+      const p = PEOPLE[editId];
+      document.getElementById('editModalTitle').textContent = 'Редактировать персону';
+      document.getElementById('epId').value = p.id;
+      document.getElementById('epName').value = p.name;
+      document.getElementById('epSex').value = p.sex === 'F' ? 'F' : 'M';
+      document.getElementById('epBranch').value = p.branch in BRANCH_META && p.branch !== 'root' ? p.branch : 'maternal-kochurov';
+      document.getElementById('epBirthDate').value = p.birthDate || '';
+      document.getElementById('epBirthPlace').value = p.birthPlace || '';
+      document.getElementById('epDeathDate').value = p.deathDate || '';
+      document.getElementById('epDeathPlace').value = p.deathPlace || '';
+      document.getElementById('epStory').value = p.story || '';
+      document.getElementById('epRelationWrap').style.display = 'none';
+    } else {
+      document.getElementById('editModalTitle').textContent = 'Добавить родственника';
+      document.getElementById('editPersonForm').reset();
+      document.getElementById('epId').value = '';
+      document.getElementById('epRelationWrap').style.display = 'grid';
+      if (state.selectedPersonId) sel.value = state.selectedPersonId;
+    }
+    editModal.classList.add('open');
+  }
+  function closeEditModal() { editModal.classList.remove('open'); }
+  document.getElementById('addPersonGlobalBtn').addEventListener('click', () => openEditModal(null));
+  document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+  document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+
+  document.getElementById('editPersonForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const existingId = document.getElementById('epId').value;
+    const id = existingId || ('@I_NEW_' + Date.now() + '@');
+    const bDate = document.getElementById('epBirthDate').value.trim();
+    const dDate = document.getElementById('epDeathDate').value.trim();
+    const yr = s => (s.match(/\d{4}/) || [''])[0];
+
+    const p = PEOPLE[id] || { id, parents: [], spouses: [], children: [], sources: ['Добавлено вручную в семейном архиве'], hypotheses: [] };
+    p.name = document.getElementById('epName').value.trim();
+    p.sex = document.getElementById('epSex').value;
+    p.branch = document.getElementById('epBranch').value;
+    p.birthDate = bDate; p.birthYear = yr(bDate);
+    p.birthPlace = document.getElementById('epBirthPlace').value.trim();
+    p.deathDate = dDate; p.deathYear = yr(dDate);
+    p.deathPlace = document.getElementById('epDeathPlace').value.trim();
+    p.story = document.getElementById('epStory').value.trim();
+    PEOPLE[id] = p;
+
+    if (!existingId) {
+      const targetId = document.getElementById('epRelTarget').value;
+      const relType = document.getElementById('epRelType').value;
+      if (targetId && PEOPLE[targetId]) {
+        const t = PEOPLE[targetId];
+        if (relType === 'parent') {
+          if (!t.parents.includes(id)) t.parents.push(id);
+          if (!p.children.includes(targetId)) p.children.push(targetId);
+        } else if (relType === 'child') {
+          if (!t.children.includes(id)) t.children.push(id);
+          if (!p.parents.includes(targetId)) p.parents.push(targetId);
+        } else if (relType === 'spouse') {
+          if (!t.spouses.includes(id)) t.spouses.push(id);
+          if (!p.spouses.includes(targetId)) p.spouses.push(targetId);
+        }
+      }
+    }
+    saveCustomData();
+    updatePeopleCount();
+    closeEditModal();
+    renderFanChart();
+    if (state.treeMode === 'classic') renderClassicTree();
+    if (state.treeMode === 'directory') renderDirectory();
+    openPersonDrawer(id);
+  });
+
+  // Export GEDCOM (.ged)
+  document.getElementById('exportGedcomBtn').addEventListener('click', () => {
+    const lines = ['0 HEAD', '1 SOUR ROKINY_TREE', '1 GEDC', '2 VERS 5.5.1', '2 FORM LINEAGE-LINKED', '1 CHAR UTF-8'];
+    Object.values(PEOPLE).forEach(p => {
+      lines.push(`0 ${p.id} INDI`);
+      const parts = p.name.split(' ');
+      const gedName = parts.length > 1 ? `${parts.slice(0, -1).join(' ')} /${parts[parts.length - 1]}/` : p.name;
+      lines.push(`1 NAME ${gedName}`);
+      if (p.sex === 'M' || p.sex === 'F') lines.push(`1 SEX ${p.sex}`);
+      if (p.birthDate || p.birthPlace) {
+        lines.push('1 BIRT');
+        if (p.birthDate) lines.push(`2 DATE ${p.birthDate}`);
+        if (p.birthPlace) lines.push(`2 PLAC ${p.birthPlace}`);
+      }
+      if (p.deathDate || p.deathPlace) {
+        lines.push('1 DEAT');
+        if (p.deathDate) lines.push(`2 DATE ${p.deathDate}`);
+        if (p.deathPlace) lines.push(`2 PLAC ${p.deathPlace}`);
+      }
+      if (p.story) lines.push(`1 NOTE ${p.story.replace(/\r?\n/g, ' ')}`);
+    });
+    Object.values(FAMILIES).forEach(f => {
+      lines.push(`0 ${f.id} FAM`);
+      if (f.husb) lines.push(`1 HUSB ${f.husb}`);
+      if (f.wife) lines.push(`1 WIFE ${f.wife}`);
+      (f.chil || []).forEach(c => lines.push(`1 CHIL ${c}`));
+    });
+    lines.push('0 TRLR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'rokiny_tree_updated.ged';
+    a.click();
+  });
+
+  // --- Artifacts View & Lightbox with Scan Upload + Zoom ---
+  document.querySelectorAll('#artifactFilter .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.artifactFilter = btn.dataset.filter;
+      document.querySelectorAll('#artifactFilter .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderArtifacts();
+    });
+  });
+
+  function renderArtifacts() {
+    const grid = document.getElementById('artifactsGrid');
+    const items = ARTIFACTS.filter(a => state.artifactFilter === 'all' || a.status === state.artifactFilter);
+    grid.innerHTML = items.map(a => {
+      const scanImg = localStorage.getItem('rokin_scan_' + a.id);
+      const topBlock = scanImg
+        ? `<img class="artifact-thumb" src="${scanImg}" alt="${a.title}" />`
+        : `<div class="artifact-preview"><div class="artifact-doc-header">${a.facsimile.header}</div><div>${a.facsimile.fields.slice(0, 3).map(f => `<div class="artifact-doc-row"><strong>${f[0]}:</strong> ${f[1]}</div>`).join('')}</div></div>`;
+      return `
+        <article class="artifact-card" data-id="${a.id}">
+          ${topBlock}
+          <div class="artifact-body">
+            <span class="badge ${a.status === 'confirmed' ? 'badge-confirmed' : 'badge-hypothesis'}">${a.status === 'confirmed' ? 'Подтверждённый документ' : 'Рабочая гипотеза'}</span>
+            <h3>${a.title}</h3>
+            <p>${a.subtitle}</p>
+          </div>
+        </article>
+      `;
+    }).join('');
+    grid.querySelectorAll('.artifact-card').forEach(c => c.addEventListener('click', () => openLightbox(ARTIFACTS.find(x => x.id === c.dataset.id))));
+  }
+
+  const lightbox = document.getElementById('lightboxModal');
+  function openLightbox(a) {
+    state.scanZoom = 1;
+    const scanImg = localStorage.getItem('rokin_scan_' + a.id);
+    const left = document.getElementById('lightboxLeft');
+    if (scanImg) {
+      left.innerHTML = `
+        <div class="scan-viewer" id="scanViewer"><img id="scanImgEl" src="${scanImg}" alt="${a.title}" /></div>
+        <div class="scan-toolbar">
+          <button id="scanZoomOut">−</button>
+          <button id="scanZoomReset">100%</button>
+          <button id="scanZoomIn">+</button>
+          <label>↻ Заменить скан<input type="file" id="scanUploadInput" accept="image/*" style="display:none;" /></label>
+        </div>
+      `;
+      const imgEl = document.getElementById('scanImgEl');
+      const setZ = z => { state.scanZoom = Math.max(0.6, Math.min(3.5, z)); imgEl.style.transform = `scale(${state.scanZoom})`; };
+      document.getElementById('scanZoomIn').onclick = () => setZ(state.scanZoom + 0.3);
+      document.getElementById('scanZoomOut').onclick = () => setZ(state.scanZoom - 0.3);
+      document.getElementById('scanZoomReset').onclick = () => setZ(1);
+      document.getElementById('scanViewer').onwheel = e => { e.preventDefault(); setZ(state.scanZoom + (e.deltaY < 0 ? 0.2 : -0.2)); };
+    } else {
+      left.innerHTML = `
+        <div class="facsimile-sheet">
+          <h4>${a.facsimile.header}</h4>
+          ${a.facsimile.fields.map(f => `<div class="fac-row"><span>${f[0]}</span>${f[1]}</div>`).join('')}
+        </div>
+        <div class="scan-toolbar">
+          <label>+ Загрузить реальный скан / фото<input type="file" id="scanUploadInput" accept="image/*" style="display:none;" /></label>
+        </div>
+      `;
+    }
+    document.getElementById('scanUploadInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        localStorage.setItem('rokin_scan_' + a.id, ev.target.result);
+        renderArtifacts();
+        openLightbox(a);
+      };
+      r.readAsDataURL(file);
+    });
+
+    const pLinks = a.people.map(pid => PEOPLE[pid] ? `<button class="person-pill" data-pid="${pid}">${PEOPLE[pid].name}</button>` : '').join('');
+    document.getElementById('lightboxRight').innerHTML = `
+      <span class="badge ${a.status === 'confirmed' ? 'badge-confirmed' : 'badge-hypothesis'}">${a.category}</span>
+      <h3>${a.title}</h3>
+      <div class="sub">${a.archive}</div>
+      <p>${a.transcription}</p>
+      <div style="margin-top:18px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#8E9490;margin-bottom:8px;">Связанные персоны</div>
+        <div class="tl-links">${pLinks}</div>
+      </div>
+    `;
+    document.getElementById('lightboxRight').querySelectorAll('.person-pill').forEach(b => {
+      b.addEventListener('click', () => { closeLightbox(); openPersonDrawer(b.dataset.pid); });
+    });
+    lightbox.classList.add('open');
+  }
+  function closeLightbox() { lightbox.classList.remove('open'); }
+  document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+
+  // --- Timeline View ---
+  document.querySelectorAll('#timelineFilter .chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.timelineBranch = btn.dataset.branch;
+      document.querySelectorAll('#timelineFilter .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderTimeline();
+    });
+  });
+  function renderTimeline() {
+    const list = document.getElementById('timelineList');
+    const items = TIMELINE.filter(t => state.timelineBranch === 'all' || t.branch === state.timelineBranch);
+    list.innerHTML = items.map(t => `
+      <div class="tl-item">
+        <div class="tl-dot ${t.status === 'hypothesis' ? 'hyp' : ''}"></div>
+        <div class="tl-meta">
+          <span class="tl-date">${t.date}</span>
+          <span class="tl-place">• ${t.place}</span>
+          <span class="badge ${t.status === 'confirmed' ? 'badge-confirmed' : 'badge-hypothesis'}">${t.status === 'confirmed' ? 'Факт' : 'Гипотеза'}</span>
+        </div>
+        <h3>${t.title}</h3>
+        <p>${t.desc}</p>
+        <div class="tl-links">${t.people.map(pid => PEOPLE[pid] ? `<button class="person-pill" data-pid="${pid}">${PEOPLE[pid].name}</button>` : '').join('')}</div>
+      </div>
+    `).join('');
+    list.querySelectorAll('.person-pill').forEach(b => b.addEventListener('click', () => openPersonDrawer(b.dataset.pid)));
+  }
+
+  // --- Places & Migration Routes Map (OpenStreetMap - NO API KEY + Offline SVG Map!) ---
+  document.querySelectorAll('#mapEngineToggle .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mapEngine = btn.dataset.engine;
+      document.querySelectorAll('#mapEngineToggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('placesMap').style.display = state.mapEngine === 'osm' ? 'block' : 'none';
+      document.getElementById('svgMapContainer').style.display = state.mapEngine === 'svg' ? 'flex' : 'none';
+      if (state.mapEngine === 'svg') renderSvgMigrationMap();
+      else if (state.mapInstance) setTimeout(() => state.mapInstance.invalidateSize(), 100);
+    });
+  });
+  document.getElementById('showRoutesCheck').addEventListener('change', e => {
+    state.showRoutes = e.target.checked;
+    drawLeafletRoutes();
+    if (state.mapEngine === 'svg') renderSvgMigrationMap();
+  });
+
+  function drawLeafletRoutes() {
+    if (!state.mapInstance) return;
+    if (state.routeLayer) { state.mapInstance.removeLayer(state.routeLayer); state.routeLayer = null; }
+    if (!state.showRoutes) return;
+    const group = L.layerGroup();
+    ROUTES.forEach(rt => {
+      const p1 = PLACES.find(x => x.id === rt.from);
+      const p2 = PLACES.find(x => x.id === rt.to);
+      if (!p1 || !p2) return;
+      const bm = BRANCH_META[rt.branch] || BRANCH_META.other;
+      // Compute smooth arc intermediate point
+      const midLat = (p1.lat + p2.lat) / 2 + Math.abs(p1.lng - p2.lng) * 0.08;
+      const midLng = (p1.lng + p2.lng) / 2;
+      const line = L.polyline([[p1.lat, p1.lng], [midLat, midLng], [p2.lat, p2.lng]], {
+        color: bm.ink, weight: 2.5, opacity: 0.78, dashArray: '6, 6'
+      });
+      line.bindTooltip(`<strong>${rt.years}</strong>: ${rt.label}`, { sticky: true });
+      group.addLayer(line);
+    });
+    group.addTo(state.mapInstance);
+    state.routeLayer = group;
+  }
+
+  function renderSvgMigrationMap() {
+    const box = document.getElementById('svgMapContainer');
+    // Equirectangular projection tuned for Finland -> Amur (lng 20..132, lat 47..65)
+    const proj = (lat, lng) => ({
+      x: 40 + ((lng - 20) / 112) * 760,
+      y: 440 - ((lat - 47) / 18) * 380
+    });
+    let paths = '';
+    if (state.showRoutes) {
+      ROUTES.forEach(rt => {
+        const p1 = PLACES.find(x => x.id === rt.from), p2 = PLACES.find(x => x.id === rt.to);
+        if (!p1 || !p2) return;
+        const a = proj(p1.lat, p1.lng), b = proj(p2.lat, p2.lng);
+        const cx = (a.x + b.x) / 2, cy = Math.min(a.y, b.y) - 38;
+        const bm = BRANCH_META[rt.branch] || BRANCH_META.other;
+        paths += `<path d="M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}" fill="none" stroke="${bm.ink}" stroke-width="2" stroke-dasharray="5 5" opacity="0.82"><title>${rt.years}: ${rt.label}</title></path>`;
+      });
+    }
+    const dots = PLACES.map(pl => {
+      const pt = proj(pl.lat, pl.lng);
+      const bm = BRANCH_META[pl.branch] || BRANCH_META.other;
+      return `
+        <g class="svg-pin" data-id="${pl.id}" style="cursor:pointer;">
+          <circle cx="${pt.x}" cy="${pt.y}" r="7.5" fill="${bm.ink}" stroke="#FFF" stroke-width="2.2" />
+          <text x="${pt.x}" y="${pt.y - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#1F2421">${pl.name}</text>
+        </g>
+      `;
+    }).join('');
+    box.innerHTML = `
+      <svg viewBox="0 0 840 480" style="width:100%;max-height:100%;background:#F7F4EC;border:1px solid #DDD5C4;border-radius:16px;">
+        <text x="24" y="34" font-family="Cormorant Garamond, Georgia, serif" font-size="22" font-weight="700" fill="#2D4A3E">Схема миграций поколений (Финляндия — Карелия — Поволжье — Урал — Амур)</text>
+        <line x1="40" y1="60" x2="800" y2="60" stroke="#E5DFD3" />
+        ${paths}
+        ${dots}
+      </svg>
+    `;
+    box.querySelectorAll('.svg-pin').forEach(g => g.addEventListener('click', () => selectPlace(g.dataset.id)));
+  }
+
+  function initMap() {
+    renderPlacesList();
+    if (state.mapInitialized) {
+      if (state.mapInstance) setTimeout(() => state.mapInstance.invalidateSize(), 150);
+      return;
+    }
+    state.mapInitialized = true;
+    if (typeof L === 'undefined') {
+      // Auto-switch to offline SVG map cleanly — ZERO API key required!
+      document.querySelector('#mapEngineToggle [data-engine="svg"]').click();
+      return;
+    }
+    const map = L.map('placesMap', { zoomControl: false }).setView([58.5, 42.0], 4);
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    // Esri World Topo Map — free, zero API key, works cleanly even from file:///!
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap contributors',
+      maxZoom: 18
+    }).addTo(map);
+    state.mapInstance = map;
+
+    PLACES.forEach(pl => {
+      const bm = BRANCH_META[pl.branch] || BRANCH_META.other;
+      const marker = L.circleMarker([pl.lat, pl.lng], {
+        radius: 9, fillColor: bm.ink, color: '#FFFFFF', weight: 2.5, fillOpacity: 0.92
+      }).addTo(map);
+      marker.bindTooltip(pl.name, { direction: 'top', offset: [0, -8] });
+      marker.on('click', () => selectPlace(pl.id));
+      state.markers[pl.id] = marker;
+    });
+    drawLeafletRoutes();
+    selectPlace(PLACES[0].id);
+  }
+
+  function renderPlacesList() {
+    document.getElementById('routesMiniList').innerHTML =
+      `<div style="font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:6px;">Пути поколений</div>` +
+      ROUTES.map(r => `<div class="route-chip"><strong>${r.years}:</strong> ${r.label}</div>`).join('');
+
+    const el = document.getElementById('placesList');
+    el.innerHTML = PLACES.map(pl => `<div class="place-item" data-id="${pl.id}"><h4>${pl.name}</h4><span>${pl.region} • ${pl.people.length} перс.</span></div>`).join('');
+    el.querySelectorAll('.place-item').forEach(item => item.addEventListener('click', () => selectPlace(item.dataset.id)));
+  }
+
+  function selectPlace(id) {
+    const pl = PLACES.find(x => x.id === id);
+    if (!pl) return;
+    document.querySelectorAll('.place-item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+    if (state.mapInstance && state.mapEngine === 'osm') state.mapInstance.flyTo([pl.lat, pl.lng], 6, { duration: 0.7 });
+    const detail = document.getElementById('placeDetail');
+    detail.style.display = 'block';
+    detail.innerHTML = `
+      <span class="kicker">${pl.region}</span>
+      <h4>${pl.name}</h4>
+      <p>${pl.desc}</p>
+      <div class="tl-links">${pl.people.map(pid => PEOPLE[pid] ? `<button class="person-pill" data-pid="${pid}">${PEOPLE[pid].name}</button>` : '').join('')}</div>
+    `;
+    detail.querySelectorAll('.person-pill').forEach(b => b.addEventListener('click', () => openPersonDrawer(b.dataset.pid)));
+  }
+
+  // --- Archive Inquiry Tracker (6th Tab!) ---
+  document.querySelectorAll('#inquiryFilter .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.inquiryFilter = btn.dataset.status;
+      document.querySelectorAll('#inquiryFilter .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderInquiries();
+    });
+  });
+
+  document.getElementById('addInquiryBtn').addEventListener('click', () => {
+    const archive = prompt('Название архива (например: УФСБ по РК):');
+    if (!archive) return;
+    const topic = prompt('Тема запроса:') || '';
+    const email = prompt('Адрес / сайт (необязательно):') || '';
+    INQUIRIES.unshift({
+      id: 'inq-' + Date.now(), archive: archive.trim(), email: email.trim(),
+      date: new Date().toLocaleDateString('ru-RU'), status: 'sent', topic: topic.trim(), people: [], note: ''
+    });
+    saveInquiries();
+    renderInquiries();
+  });
+
+  function renderInquiries() {
+    const grid = document.getElementById('inquiriesGrid');
+    const list = INQUIRIES.filter(q => state.inquiryFilter === 'all' || q.status === state.inquiryFilter);
+    const badgeClass = s => s === 'done' ? 'badge-confirmed' : s === 'planned' ? 'badge-planned' : 'badge-hypothesis';
+    grid.innerHTML = list.map(q => `
+      <div class="inq-card">
+        <div class="inq-top">
+          <span class="badge ${badgeClass(q.status)}">${q.date}</span>
+          <select class="inq-select" data-id="${q.id}">
+            <option value="sent" ${q.status === 'sent' ? 'selected' : ''}>Отправлено</option>
+            <option value="done" ${q.status === 'done' ? 'selected' : ''}>Получено</option>
+            <option value="planned" ${q.status === 'planned' ? 'selected' : ''}>В планах</option>
+          </select>
+        </div>
+        <h3>${q.archive}</h3>
+        ${q.email ? `<div class="inq-email">${q.email}</div>` : ''}
+        <div class="inq-topic">${q.topic}</div>
+        ${q.note ? `<div class="inq-note">${q.note}</div>` : ''}
+        <div class="tl-links">${(q.people || []).map(pid => PEOPLE[pid] ? `<button class="person-pill" data-pid="${pid}">${PEOPLE[pid].name}</button>` : '').join('')}</div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.inq-select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const item = INQUIRIES.find(x => x.id === sel.dataset.id);
+        if (item) { item.status = sel.value; saveInquiries(); renderInquiries(); }
+      });
+    });
+    grid.querySelectorAll('.person-pill').forEach(b => b.addEventListener('click', () => openPersonDrawer(b.dataset.pid)));
+  }
+
+  // --- Summary Book View ---
+  function renderSummary() {
+    document.getElementById('summaryTocList').innerHTML = CHAPTERS.map(c => `<a href="#${c.id}" class="toc-link">${c.num}. ${c.title}</a>`).join('');
+    document.getElementById('summaryBook').innerHTML = CHAPTERS.map(c => `
+      <section class="chapter" id="${c.id}">
+        <span class="chapter-num">ГЛАВА ${c.num}</span>
+        <h2>${c.title}</h2>
+        <div class="chapter-sub">${c.subtitle}</div>
+        ${c.body.map(p => `<p>${p}</p>`).join('')}
+      </section>
+    `).join('');
+  }
+
+  // --- Global Quick Search (Ctrl+K) ---
+  const searchModal = document.getElementById('searchModal');
+  const globalInput = document.getElementById('globalSearchInput');
+  const globalRes = document.getElementById('globalSearchResults');
+  function openSearch() { searchModal.classList.add('open'); globalInput.value = ''; renderGlobalSearch(''); setTimeout(() => globalInput.focus(), 40); }
+  function closeSearch() { searchModal.classList.remove('open'); }
+  document.getElementById('openSearchBtn').addEventListener('click', openSearch);
+  searchModal.addEventListener('click', e => { if (e.target === searchModal) closeSearch(); });
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+    if (e.key === 'Escape') { closeSearch(); closeLightbox(); closeDrawer(); closeEditModal(); }
+  });
+  globalInput.addEventListener('input', e => renderGlobalSearch(e.target.value.trim().toLowerCase()));
+  function renderGlobalSearch(q) {
+    const pMatches = Object.values(PEOPLE).filter(p => !q || `${p.name} ${p.birthPlace} ${p.birthYear}`.toLowerCase().includes(q)).slice(0, 8);
+    const plMatches = PLACES.filter(pl => q && `${pl.name} ${pl.region}`.toLowerCase().includes(q)).slice(0, 3);
+    let html = pMatches.map(p => `<div class="sr-item" data-type="person" data-id="${p.id}"><div><strong>${p.name}</strong><span>${p.birthDate || (BRANCH_META[p.branch] || BRANCH_META.other).label}</span></div><span class="badge badge-confirmed">Персона</span></div>`).join('');
+    html += plMatches.map(pl => `<div class="sr-item" data-type="place" data-id="${pl.id}"><div><strong>${pl.name}</strong><span>${pl.region}</span></div><span class="badge badge-hypothesis">Место</span></div>`).join('');
+    globalRes.innerHTML = html || '<div style="padding:18px;text-align:center;color:var(--ink-muted)">Ничего не найдено</div>';
+    globalRes.querySelectorAll('.sr-item').forEach(el => {
+      el.addEventListener('click', () => {
+        closeSearch();
+        if (el.dataset.type === 'person') openPersonDrawer(el.dataset.id);
+        else { switchView('places'); selectPlace(el.dataset.id); }
+      });
+    });
+  }
+
+  // Initial Render
+  renderFanChart();
+  renderArtifacts();
+  renderTimeline();
+  renderInquiries();
+  renderSummary();
+})();
