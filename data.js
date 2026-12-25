@@ -2,9 +2,9 @@ window.FAMILY_DATA = {
   "rootId": "@I51@",
   "generatedAt": "25.12.2026",
   "stats": {
-    "totalPeople": 188,
-    "totalFamilies": 72,
-    "totalArtifacts": 27,
+    "totalPeople": 192,
+    "totalFamilies": 74,
+    "totalArtifacts": 29,
     "totalPlaces": 12,
     "totalInquiries": 14
   },
@@ -3479,10 +3479,10 @@ window.FAMILY_DATA = {
     },
     "@I_PECH_AA@": {
       "id": "@I_PECH_AA@",
-      "name": "Авдотья Андреевна Печенова",
+      "name": "Евдокия (Авдотья) Андреевна Печенова (ур. Брюшкова)",
       "sex": "F",
       "birthDate": "ок. 1835",
-      "birthPlace": "Царскосельский уезд",
+      "birthPlace": "с. Большое Пулково, Царскосельский уезд",
       "birthYear": "1835",
       "deathDate": "",
       "deathPlace": "",
@@ -3496,7 +3496,9 @@ window.FAMILY_DATA = {
         "ЦГИА СПб, Ф. 19, оп. 112, д. 1402, л. 276 (1860)"
       ],
       "hypotheses": [],
-      "parents": [],
+      "parents": [
+        "@I_BRYUSH_AI@"
+      ],
       "spouses": [
         "@I_PECH_DK@"
       ],
@@ -4102,6 +4104,7 @@ window.FAMILY_DATA = {
       ],
       "children": [
         "@I_PECH_AL_PET@",
+        "@I_PECH_AL_DMIT@",
         "@I_PECH_AL_IV@",
         "@I_PECH_AL_MAX@"
       ]
@@ -4131,6 +4134,7 @@ window.FAMILY_DATA = {
       ],
       "children": [
         "@I_PECH_AL_PET@",
+        "@I_PECH_AL_DMIT@",
         "@I_PECH_AL_IV@",
         "@I_PECH_AL_MAX@"
       ]
@@ -4238,7 +4242,9 @@ window.FAMILY_DATA = {
         "@I_PECH_AL@",
         "@I_PECH_AL_W@"
       ],
-      "spouses": [],
+      "spouses": [
+        "@I_PECH_AL_IV_W@"
+      ],
       "children": [
         "@I_PECH_VAS_IV@"
       ]
@@ -4263,7 +4269,8 @@ window.FAMILY_DATA = {
       ],
       "hypotheses": [],
       "parents": [
-        "@I_PECH_AL_IV@"
+        "@I_PECH_AL_IV@",
+        "@I_PECH_AL_IV_W@"
       ],
       "spouses": [],
       "children": []
@@ -4476,6 +4483,111 @@ window.FAMILY_DATA = {
       ],
       "spouses": [],
       "children": []
+    },
+    "@I_BRYUSH_AI@": {
+      "id": "@I_BRYUSH_AI@",
+      "name": "Андрей Ионович Брюшков",
+      "sex": "M",
+      "birthDate": "ок. 1800–1810",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1800",
+      "deathDate": "до 1856",
+      "deathPlace": "с. Большое Пулково",
+      "deathYear": "1856",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "крестьянин с. Большое Пулково",
+      "story": "Отец Евдокии (Авдотьи) Андреевны Чивилевой-Печеновой (ЦГИА СПб, Ф. 19, оп. 124, д. 435, л. 843, брак 29.07.1856).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_BRYUSH_ION@"
+      ],
+      "spouses": [],
+      "children": [
+        "@I_PECH_AA@"
+      ]
+    },
+    "@I_BRYUSH_ION@": {
+      "id": "@I_BRYUSH_ION@",
+      "name": "Иона Брюшков",
+      "sex": "M",
+      "birthDate": "ок. 1770–1785",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1770",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "крестьянин с. Пулково",
+      "story": "Отец Андрея Ионовича Брюшкова (вычислен по отчеству в брачной записи 29.07.1856).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [],
+      "spouses": [],
+      "children": [
+        "@I_BRYUSH_AI@"
+      ]
+    },
+    "@I_PECH_AL_DMIT@": {
+      "id": "@I_PECH_AL_DMIT@",
+      "name": "Димитрий Александрович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1828–1835",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1828",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Александра Иродионовича Печенова; поручитель на свадьбе брата Ивана Александрова Чевилева 28.07.1857 (ЦГИА СПб Ф. 19, оп. 124, д. 436, л. 275).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_AL@",
+        "@I_PECH_AL_W@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_AL_IV_W@": {
+      "id": "@I_PECH_AL_IV_W@",
+      "name": "Екатерина Екимовна Чевилева (ур. Полоскина)",
+      "sex": "F",
+      "birthDate": "ок. 1834",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1834",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Дочь Екима Егорова Полоскина; венчалась 28.07.1857 с Иваном Александровичем Чевилевым-Печеновым (д. 436, л. 275).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [],
+      "spouses": [
+        "@I_PECH_AL_IV@"
+      ],
+      "children": [
+        "@I_PECH_VAS_IV@"
+      ]
     },
     "@I_TRISH_ALEK@": {
       "id": "@I_TRISH_ALEK@",
@@ -5810,6 +5922,22 @@ window.FAMILY_DATA = {
         "@I_PECH_SIM@"
       ]
     },
+    "@F_BRYUSH_1@": {
+      "id": "@F_BRYUSH_1@",
+      "husb": "@I_BRYUSH_AI@",
+      "wife": null,
+      "chil": [
+        "@I_PECH_AA@"
+      ]
+    },
+    "@F_BRYUSH_2@": {
+      "id": "@F_BRYUSH_2@",
+      "husb": "@I_BRYUSH_ION@",
+      "wife": null,
+      "chil": [
+        "@I_BRYUSH_AI@"
+      ]
+    },
     "@F_PECH_SIM@": {
       "id": "@F_PECH_SIM@",
       "husb": "@I_PECH_SIM@",
@@ -5825,6 +5953,7 @@ window.FAMILY_DATA = {
       "wife": "@I_PECH_AL_W@",
       "chil": [
         "@I_PECH_AL_PET@",
+        "@I_PECH_AL_DMIT@",
         "@I_PECH_AL_IV@",
         "@I_PECH_AL_MAX@"
       ]
@@ -5846,7 +5975,7 @@ window.FAMILY_DATA = {
     "@F_PECH_AL_IV@": {
       "id": "@F_PECH_AL_IV@",
       "husb": "@I_PECH_AL_IV@",
-      "wife": null,
+      "wife": "@I_PECH_AL_IV_W@",
       "chil": [
         "@I_PECH_VAS_IV@"
       ]
@@ -6906,6 +7035,80 @@ window.FAMILY_DATA = {
         ]
       },
       "transcription": "Точное совпадение до дня со схемой бабушки (10.11.1910): найдена подлинная метрика рождения прапрадеда Александра Тимофеевича Прохорова в том же самом селе Кочелаево!"
+    },
+    {
+      "id": "art-pulkovo-1856-wedding",
+      "title": "Венчание Дмитрия Константиновича Чивилева и Евдокии Андреевны Брюшковой (1856)",
+      "subtitle": "ЦГИА СПб, Ф. 19, оп. 124, д. 435, л. 843 (кадр 845) • 29 июля 1856",
+      "date": "1856-07-29",
+      "year": "1856",
+      "category": "Метрическая книга (ЦГИА СПб)",
+      "status": "confirmed",
+      "branch": "maternal-kochurov",
+      "people": [
+        "@I_PECH_DK@",
+        "@I_PECH_AA@",
+        "@I_BRYUSH_AI@",
+        "@I_BRYUSH_ION@",
+        "@I_PECH_AL@",
+        "@I_PECH_IV@"
+      ],
+      "archive": "ЦГИА СПб, Ф. 19, оп. 124, д. 435, л. 843, зап. № 14",
+      "image": "scans/pulkovo_1856_dmitry_avdotya_bryushkova_wedding.jpg",
+      "facsimile": {
+        "header": "СМОЛЕНСКАЯ ЦЕРКОВЬ С. ПУЛКОВО • 29 ИЮЛЯ 1856 Г. • БРАК № 14",
+        "fields": [
+          [
+            "Жених",
+            "Слободы Большого Пулкова крестьянин Димитрий Константинов Чивилев (25 л., 1-м браком)"
+          ],
+          [
+            "Невеста",
+            "Девица Евдокия Андреева (21 г.) — умершего крестьянина Андрея Ионова Брюшкова дочь!"
+          ],
+          [
+            "Поручители по жениху",
+            "Большого Пулкова крестьяне Александр и Иван Иродионовы Печеновы (родные дяди!)"
+          ]
+        ]
+      },
+      "transcription": "Двойной прорыв в ЦГИА СПб: (1) 100% доказано в прямой линии, что Димитрий Константинович Чивилев = Печенов (его дяди-поручители записаны Печеновыми!); (2) открыта новая женская ветвь рода — Брюшковы из Большого Пулкова (Андрей Ионов Брюшков и Иона Брюшков, XVIII век)!"
+    },
+    {
+      "id": "art-pulkovo-1857-wedding",
+      "title": "Венчание Ивана Александровича Чевилева и Екатерины Полоскиной (1857)",
+      "subtitle": "ЦГИА СПб, Ф. 19, оп. 124, д. 436, л. 275 (кадр 281) • 28 июля 1857",
+      "date": "1857-07-28",
+      "year": "1857",
+      "category": "Метрическая книга (ЦГИА СПб)",
+      "status": "confirmed",
+      "branch": "maternal-kochurov",
+      "people": [
+        "@I_PECH_AL_IV@",
+        "@I_PECH_AL_IV_W@",
+        "@I_PECH_AL@",
+        "@I_PECH_AL_DMIT@"
+      ],
+      "archive": "ЦГИА СПб, Ф. 19, оп. 124, д. 436, л. 275, зап. № 11",
+      "image": "scans/pulkovo_1857_chevilev_pechenov_wedding.jpg",
+      "facsimile": {
+        "header": "СМОЛЕНСКАЯ ЦЕРКОВЬ С. ПУЛКОВО • 28 ИЮЛЯ 1857 Г. • БРАК № 11",
+        "fields": [
+          [
+            "Жених",
+            "Большого Пулкова крестьянин Иван Александров Чевилев (25 л., 1-м браком)"
+          ],
+          [
+            "Невеста",
+            "Девица Екатерина Екимова — умершего крестьянина Екима Егорова Полоскина дочь (23 г.)"
+          ],
+          [
+            "Поручители по жениху",
+            "Отец Александр Иродионов Печенов и брат Димитрий Александров Печенов!"
+          ]
+        ]
+      },
+      "transcription": "Ещё одно железное подтверждение единства двойной фамилии в 1857 году: жених записан «Чевилев», а его родной отец и брат-поручители — «Печеновы»."
     }
   ],
   "timeline": [
