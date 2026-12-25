@@ -405,3 +405,115 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
   .summary-layout { display: block; padding: 0; }
   .summary-book { border: none; box-shadow: none; padding: 0; }
 }
+
+/* === Editorial Literary Chronicle, Epoch Timeline & Inline Scans === */
+.chapter-epigraph {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  color: #6B5E4C;
+  border-left: 2.5px solid #C5A87E;
+  padding: 6px 0 6px 16px;
+  margin: 0 0 20px;
+}
+.chapter > p:first-of-type::first-letter {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  float: left;
+  font-size: 46px;
+  line-height: 0.85;
+  padding: 4px 10px 0 0;
+  color: #2D4A3E;
+  font-weight: 700;
+}
+.chapter-reconstruct {
+  background: linear-gradient(135deg, #FBF7EE 0%, #F4ECDC 100%);
+  border: 1px solid #E3D5BA;
+  border-left: 4px solid #8C6239;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 22px 0;
+}
+.chapter-reconstruct-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #7A4F1E;
+  margin-bottom: 8px;
+}
+.chapter-reconstruct p {
+  font-size: 14.5px !important;
+  line-height: 1.65 !important;
+  color: #3E362B !important;
+  margin: 0 0 8px !important;
+}
+.chapter-reconstruct p:last-child { margin-bottom: 0 !important; }
+.chapter-scans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin: 22px 0 10px;
+}
+.chapter-scan-card {
+  background: #FAF8F4;
+  border: 1px solid #E2DACB;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.chapter-scan-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(31,36,33,0.10);
+}
+.chapter-scan-card img {
+  width: 100%;
+  height: 138px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 1px solid #E8E1D3;
+}
+.chapter-scan-cap {
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #3D423E;
+}
+.chapter-scan-cap strong { display: block; color: #1F2421; margin-bottom: 2px; font-size: 12.5px; }
+.tl-epoch {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7A4F1E;
+  background: #F4EBDC;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.tl-life {
+  font-size: 13.5px;
+  color: #4F483E;
+  background: #F9F5EC;
+  border-left: 3px solid #C5A87E;
+  padding: 8px 12px;
+  border-radius: 0 8px 8px 0;
+  margin: 8px 0 10px;
+  line-height: 1.55;
+}
+.tl-scan-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #2D4A3E;
+  background: #E8F0EC;
+  border: 1px solid #C5D9CE;
+  border-radius: 999px;
+  padding: 3px 11px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.tl-scan-btn:hover { background: #D7E6DF; }
