@@ -70,13 +70,29 @@
         </div>
       </div>
 
-      <!-- Mode B: Classic Family Tree (with siblings & spouses!) -->
+      <!-- Mode B: Famytale-Style Branching Family Tree -->
       <div id="classicViewport" class="classic-viewport" style="display:none;">
         <div class="classic-bar">
-          <span class="muted-label">Показаны предки, супруги, братья, сёстры и дети для: <strong id="classicFocusName"></strong></span>
-          <span class="muted-label">• Нажмите на любую карточку для открытия профиля или смены фокуса</span>
+          <div class="fam-scope-group" id="famScopeGroup">
+            <button class="chip-btn active" data-scope="all">Всё древо (полное)</button>
+            <button class="chip-btn" data-scope="paternal">Отцовская ветвь</button>
+            <button class="chip-btn" data-scope="maternal">Материнская ветвь</button>
+            <button class="chip-btn" data-scope="pulkovo">Пулково (1695–1927)</button>
+          </div>
+          <span class="muted-label">Перетаскивайте полотно мышкой • Колёсико — масштаб • Клик по карточке — профиль</span>
         </div>
-        <div id="classicCanvas" class="classic-canvas"></div>
+        <div id="famStage" class="fam-stage">
+          <div id="famWorld" class="fam-world">
+            <svg id="famEdgesSvg" class="fam-edges-svg"></svg>
+            <div id="famNodesLayer" class="fam-nodes-layer"></div>
+          </div>
+          <div class="zoom-controls">
+            <button id="famZoomInBtn" title="Приблизить">+</button>
+            <button id="famZoomOutBtn" title="Отдалить">−</button>
+            <button id="famFitBtn" title="Вместить всё древо">⤢</button>
+            <button id="famCenterSergeyBtn" title="К Сергею">◎</button>
+          </div>
+        </div>
       </div>
 
       <!-- Mode C: All 120 Directory -->
