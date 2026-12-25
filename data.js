@@ -2,8 +2,8 @@ window.FAMILY_DATA = {
   "rootId": "@I51@",
   "generatedAt": "25.12.2026",
   "stats": {
-    "totalPeople": 187,
-    "totalFamilies": 71,
+    "totalPeople": 188,
+    "totalFamilies": 72,
     "totalArtifacts": 27,
     "totalPlaces": 12,
     "totalInquiries": 14
@@ -4739,17 +4739,17 @@ window.FAMILY_DATA = {
       "id": "@I_PROKH_PAV@",
       "name": "Павел Тимофеевич Прохоров",
       "sex": "M",
-      "birthDate": "",
-      "birthPlace": "",
-      "birthYear": "",
+      "birthDate": "1895–1896",
+      "birthPlace": "с. Кочелаево, Наровчатский уезд",
+      "birthYear": "1895",
       "deathDate": "",
       "deathPlace": "",
       "deathYear": "",
       "branch": "paternal-yumo",
       "status": "confirmed",
       "mystery": false,
-      "occu": "",
-      "story": "Брат Александра Тимофеевича Прохорова (из схемы бабушки).",
+      "occu": "крестьянин с. Кочелаево",
+      "story": "Старший брат Александра Тимофеевича (ЦГА Мордовии Ф. 57, оп. 4, д. 130, скан 408). Венчался 8 января 1914 г. в возрасте 18 лет с Акилиной Васильевой Еграшевой (22 г., д. 908, скан 410).",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -4758,7 +4758,34 @@ window.FAMILY_DATA = {
         "@I5115@",
         "@I5116@"
       ],
-      "spouses": [],
+      "spouses": [
+        "@I_PROKH_PAV_W@"
+      ],
+      "children": []
+    },
+    "@I_PROKH_PAV_W@": {
+      "id": "@I_PROKH_PAV_W@",
+      "name": "Акилина Васильевна Прохорова (ур. Еграшева)",
+      "sex": "F",
+      "birthDate": "ок. 1892",
+      "birthPlace": "с. Кочелаево",
+      "birthYear": "1892",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "paternal-yumo",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Жена Павла Тимофеевича Прохорова (венчание 08.01.1914, ЦГА Мордовии Ф. 57, оп. 4, д. 908, скан 410).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [],
+      "spouses": [
+        "@I_PROKH_PAV@"
+      ],
       "children": []
     },
     "@I_PROKH_ALEK@": {
@@ -4766,7 +4793,7 @@ window.FAMILY_DATA = {
       "name": "Алексей Тимофеевич Прохоров",
       "sex": "M",
       "birthDate": "",
-      "birthPlace": "",
+      "birthPlace": "с. Кочелаево",
       "birthYear": "",
       "deathDate": "",
       "deathPlace": "",
@@ -4791,9 +4818,9 @@ window.FAMILY_DATA = {
       "id": "@I_PROKH_ANAST@",
       "name": "Анастасия Тимофеевна Прохорова",
       "sex": "F",
-      "birthDate": "",
-      "birthPlace": "",
-      "birthYear": "",
+      "birthDate": "1899–1901",
+      "birthPlace": "с. Кочелаево",
+      "birthYear": "1899",
       "deathDate": "",
       "deathPlace": "",
       "deathYear": "",
@@ -4801,7 +4828,7 @@ window.FAMILY_DATA = {
       "status": "confirmed",
       "mystery": false,
       "occu": "",
-      "story": "Сестра Александра Тимофеевича Прохорова (из схемы бабушки).",
+      "story": "Сестра Александра Тимофеевича Прохорова (ЦГА Мордовии Ф. 57, оп. 4, д. 120, скан 480, зап. 17).",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -5849,6 +5876,12 @@ window.FAMILY_DATA = {
         "@I_PROKH_PET2@",
         "@I_PROKH_IV2@"
       ]
+    },
+    "@F_PROKH_PAV@": {
+      "id": "@F_PROKH_PAV@",
+      "husb": "@I_PROKH_PAV@",
+      "wife": "@I_PROKH_PAV_W@",
+      "chil": []
     },
     "@F_PROKH_MAR@": {
       "id": "@F_PROKH_MAR@",
