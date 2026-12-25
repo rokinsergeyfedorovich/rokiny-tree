@@ -348,7 +348,7 @@
     applyTransform();
   }
 
-  // --- Classic Family Tree (with Siblings, Aunts/Uncles, Spouses, Children) ---
+  // --- Famytale-Style Interactive Branching Family Tree (Pan/Zoom + SVG Connectors) ---
   function getSiblings(id) {
     const p = PEOPLE[id];
     if (!p || !p.parents.length) return [];
@@ -359,86 +359,320 @@
     return Array.from(sibs);
   }
 
-  function renderClassicTree() {
-    const focus = PEOPLE[state.centerId];
-    if (!focus) return;
-    document.getElementById('classicFocusName').textContent = focus.name;
+  const famState = { scope: 'all', scale: 0.72, tx: 60, ty: 40, dragging: false, sx: 0, sy: 0, initialized: false, posMap: {}, worldW: 2000, worldH: 1200 };
 
-    const genNames = {
-      1: 'Родители, дяди и тёти (+1)',
-      2: 'Дедушки и бабушки (+2)',
-      3: 'Прадеды и прабабушки (+3)',
-      4: 'Прапрадеды и прапрабабушки (+4)',
-      5: 'Поколение +5 (XIX век)',
-      6: 'Поколение +6 (1830-е гг.)',
-      7: 'Поколение +7 (1800-е гг.)',
-      8: 'Поколение +8 (1760-е гг.)',
-      9: 'Поколение +9 (1730-е гг.)',
-      10: 'Поколение +10 (эпоха Петра I, ~1695 г.)'
-    };
+  function applyFamTransform() {
+    const world = document.getElementById('famWorld');
+    if (world) world.style.transform = `translate(${famState.tx}px, ${famState.ty}px) scale(${famState.scale})`;
+  }
 
-    const parents = (focus.parents || []).map(id => ({ id, role: PEOPLE[id]?.sex === 'F' ? 'Мать' : 'Отец' }));
-    const parentSiblings = [];
-    parents.forEach(pr => {
-      getSiblings(pr.id).forEach(s => parentSiblings.push({ id: s, role: 'Дядя / Тётя' }));
+  function fitFamTree() {
+    const stage = document.getElementById('famStage');
+    if (!stage || !famState.worldW) return;
+    const sw = stage.clientWidth || 1100;
+    const sh = stage.clientHeight || 650;
+    const s = Math.min(0.95, Math.max(0.22, Math.min((sw - 60) / famState.worldW, (sh - 60) / famState.worldH)));
+    famState.scale = s;
+    famState.tx = Math.max(24, (sw - famState.worldW * s) / 2);
+    famState.ty = 24;
+    applyFamTransform();
+  }
+
+  function centerFamOn(personId) {
+    const stage = document.getElementById('famStage');
+    const pos = famState.posMap[personId];
+    if (!stage || !pos) { fitFamTree(); return; }
+    const sw = stage.clientWidth || 1100;
+    const sh = stage.clientHeight || 650;
+    famState.scale = 0.88;
+    famState.tx = sw / 2 - (pos.x + 93) * famState.scale;
+    famState.ty = sh / 2 - (pos.y + 38) * famState.scale;
+    applyFamTransform();
+  }
+
+  function initFamControls() {
+    if (famState.initialized) return;
+    famState.initialized = true;
+    const stage = document.getElementById('famStage');
+    stage.addEventListener('mousedown', e => {
+      if (e.target.closest('.fam-card') || e.target.closest('.zoom-controls')) return;
+      famState.dragging = true;
+      famState.sx = e.clientX - famState.tx;
+      famState.sy = e.clientY - famState.ty;
+      stage.classList.add('dragging');
     });
+    window.addEventListener('mousemove', e => {
+      if (!famState.dragging) return;
+      famState.tx = e.clientX - famState.sx;
+      famState.ty = e.clientY - famState.sy;
+      applyFamTransform();
+    });
+    window.addEventListener('mouseup', () => {
+      famState.dragging = false;
+      stage.classList.remove('dragging');
+    });
+    stage.addEventListener('wheel', e => {
+      e.preventDefault();
+      const rect = stage.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const oldS = famState.scale;
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      famState.scale = Math.max(0.18, Math.min(1.6, oldS * factor));
+      famState.tx = mx - (mx - famState.tx) * (famState.scale / oldS);
+      famState.ty = my - (my - famState.ty) * (famState.scale / oldS);
+      applyFamTransform();
+    }, { passive: false });
 
-    const ancBands = [];
-    let currIds = parents.map(x => x.id);
-    ancBands.push({ title: genNames[1], items: [...parents, ...parentSiblings] });
-    for (let g = 2; g <= 10; g++) {
-      const next = [];
-      currIds.forEach(cid => {
-        (PEOPLE[cid]?.parents || []).forEach(pid => {
-          next.push({ id: pid, role: PEOPLE[pid]?.sex === 'F' ? 'Прародительница' : 'Прародитель' });
-        });
+    document.getElementById('famZoomInBtn').addEventListener('click', () => { famState.scale = Math.min(1.6, famState.scale * 1.18); applyFamTransform(); });
+    document.getElementById('famZoomOutBtn').addEventListener('click', () => { famState.scale = Math.max(0.18, famState.scale * 0.84); applyFamTransform(); });
+    document.getElementById('famFitBtn').addEventListener('click', fitFamTree);
+    document.getElementById('famCenterSergeyBtn').addEventListener('click', () => centerFamOn(state.centerId || BASE.rootId));
+
+    document.querySelectorAll('#famScopeGroup .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        famState.scope = btn.dataset.scope;
+        document.querySelectorAll('#famScopeGroup .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderClassicTree();
       });
-      if (!next.length) break;
-      ancBands.push({ title: genNames[g] || `Поколение +${g}`, items: next });
-      currIds = next.map(x => x.id);
+    });
+  }
+
+  function renderClassicTree() {
+    initFamControls();
+    const allIds = Object.keys(PEOPLE);
+    let scopeIds = new Set();
+
+    if (famState.scope === 'all') {
+      allIds.forEach(id => scopeIds.add(id));
+    } else if (famState.scope === 'paternal') {
+      allIds.forEach(id => {
+        const b = PEOPLE[id].branch;
+        if (b === 'root' || b === 'paternal-rokin' || b === 'paternal-yumo') scopeIds.add(id);
+      });
+    } else if (famState.scope === 'maternal') {
+      allIds.forEach(id => {
+        const b = PEOPLE[id].branch;
+        if (b === 'root' || b === 'maternal-kochurov' || b === 'maternal-bykov' || b === 'maternal-shishkunov') scopeIds.add(id);
+      });
+    } else if (famState.scope === 'pulkovo') {
+      // Descendants of Evsey [Pechenov] (@I_PECH_EV@) + spouses
+      const q = ['@I_PECH_EV@'];
+      while (q.length) {
+        const cur = q.shift();
+        if (!cur || !PEOPLE[cur] || scopeIds.has(cur)) continue;
+        scopeIds.add(cur);
+        (PEOPLE[cur].spouses || []).forEach(sp => { if (PEOPLE[sp]) scopeIds.add(sp); });
+        (PEOPLE[cur].children || []).forEach(ch => q.push(ch));
+      }
+      // Also include Sergey & Elena if reachable
+      ['@I51@', '@I53@', '@I54@', '@I597@', '@I598@'].forEach(id => { if (PEOPLE[id]) scopeIds.add(id); });
     }
 
-    const selfRow = [{ id: focus.id, role: 'В фокусе', isFocus: true }];
-    (focus.spouses || []).forEach(s => selfRow.push({ id: s, role: 'Супруг / Супруга' }));
-    getSiblings(focus.id).forEach(s => selfRow.push({ id: s, role: 'Брат / Сестра' }));
-    const childrenRow = (focus.children || []).map(c => ({ id: c, role: 'Ребёнок' }));
+    // 1. Compute exact generation level for every person in scope using BFS from root
+    const genMap = {};
+    const seed = scopeIds.has(BASE.rootId) ? BASE.rootId : Array.from(scopeIds)[0];
+    const queue = [seed];
+    genMap[seed] = 0;
+    while (queue.length) {
+      const id = queue.shift();
+      const g = genMap[id];
+      const p = PEOPLE[id];
+      if (!p) continue;
+      (p.parents || []).forEach(pid => { if (scopeIds.has(pid) && genMap[pid] === undefined) { genMap[pid] = g - 1; queue.push(pid); } });
+      (p.spouses || []).forEach(sid => { if (scopeIds.has(sid) && genMap[sid] === undefined) { genMap[sid] = g; queue.push(sid); } });
+      (p.children || []).forEach(cid => { if (scopeIds.has(cid) && genMap[cid] === undefined) { genMap[cid] = g + 1; queue.push(cid); } });
+    }
+    // Keep only connected people in scope
+    const connIds = Array.from(scopeIds).filter(id => genMap[id] !== undefined);
+    const minGen = Math.min(...connIds.map(id => genMap[id]));
+    const maxGen = Math.max(...connIds.map(id => genMap[id]));
+    connIds.forEach(id => { genMap[id] -= minGen; });
+    const numGens = maxGen - minGen + 1;
 
-    const bands = [
-      ...ancBands.reverse(),
-      { title: 'Текущее поколение (супруги, братья и сёстры)', items: selfRow },
-      { title: 'Дети (−1)', items: childrenRow }
-    ].filter(b => b.items.length > 0);
+    // 2. Group people at each generation into Family Units (couples side-by-side, or singles)
+    const CARD_W = 186, CARD_H = 74, COUPLE_GAP = 22, UNIT_GAP = 32, ROW_H = 148, PAD_X = 130, PAD_Y = 48;
+    const unitsByGen = Array.from({ length: numGens }, () => []);
+    const assigned = new Set();
 
-    const canvas = document.getElementById('classicCanvas');
-    canvas.innerHTML = bands.map(b => {
-      const seen = new Set();
-      const uniq = b.items.filter(it => it.id && PEOPLE[it.id] && !seen.has(it.id) && seen.add(it.id));
-      return `
-        <div class="gen-band">
-          <div class="gen-band-title">${b.title}</div>
-          <div class="gen-row">
-            ${uniq.map(it => {
-              const p = PEOPLE[it.id];
-              const bm = BRANCH_META[p.branch] || BRANCH_META.other;
-              const myst = state.mysteryMode && isMystery(p) ? ' mystery-node' : '';
-              const foc = it.isFocus ? ' focus-node' : '';
-              const yrs = [p.birthYear, p.deathYear].filter(Boolean).join('–');
-              return `
-                <div class="tree-node-card${foc}${myst}" style="border-left-color:${bm.ink}" data-id="${p.id}">
-                  <div class="role-tag">${it.role}</div>
-                  <h5>${p.name}</h5>
-                  <div class="sub">${yrs || 'Даты уточняются'}${p.birthPlace ? ' • ' + p.birthPlace : ''}</div>
-                </div>
-              `;
-            }).join('')}
+    // Helper: branch sort key so paternal & maternal stay cleanly separated
+    const branchOrder = { 'maternal-kochurov': 0, 'maternal-bykov': 1, 'maternal-shishkunov': 2, 'root': 3, 'paternal-rokin': 4, 'paternal-yumo': 5, 'other': 6 };
+
+    for (let g = 0; g < numGens; g++) {
+      const members = connIds.filter(id => genMap[id] === g).sort((a, b) => {
+        const ba = branchOrder[PEOPLE[a].branch] ?? 6, bb = branchOrder[PEOPLE[b].branch] ?? 6;
+        if (ba !== bb) return ba - bb;
+        return (PEOPLE[a].birthYear || '9999').localeCompare(PEOPLE[b].birthYear || '9999');
+      });
+      members.forEach(id => {
+        if (assigned.has(id)) return;
+        const p = PEOPLE[id];
+        const sp = (p.spouses || []).find(s => genMap[s] === g && !assigned.has(s));
+        if (sp) {
+          const left = p.sex === 'F' && PEOPLE[sp].sex !== 'F' ? sp : id;
+          const right = left === id ? sp : id;
+          assigned.add(left); assigned.add(right);
+          unitsByGen[g].push({ members: [left, right], w: CARD_W * 2 + COUPLE_GAP, x: 0 });
+        } else {
+          assigned.add(id);
+          unitsByGen[g].push({ members: [id], w: CARD_W, x: 0 });
+        }
+      });
+    }
+
+    // 3. Initial X placement + 3 passes of parent/child barycenter alignment (zero overlaps!)
+    const posMap = {};
+    function placeRow(g) {
+      let cx = PAD_X;
+      unitsByGen[g].forEach(u => {
+        u.x = cx;
+        u.members.forEach((m, idx) => {
+          posMap[m] = { x: u.x + idx * (CARD_W + COUPLE_GAP), y: PAD_Y + g * ROW_H };
+        });
+        cx += u.w + UNIT_GAP;
+      });
+    }
+    for (let g = 0; g < numGens; g++) placeRow(g);
+
+    for (let pass = 0; pass < 3; pass++) {
+      // Top-down: sort each row by average parent X
+      for (let g = 1; g < numGens; g++) {
+        unitsByGen[g].forEach(u => {
+          const pxs = [];
+          u.members.forEach(m => (PEOPLE[m].parents || []).forEach(pid => { if (posMap[pid]) pxs.push(posMap[pid].x + CARD_W / 2); }));
+          u.sortKey = pxs.length ? pxs.reduce((a, b) => a + b, 0) / pxs.length : (u.x + u.w / 2);
+        });
+        unitsByGen[g].sort((a, b) => a.sortKey - b.sortKey);
+        // Push towards desired parent X without overlapping
+        let cursor = PAD_X;
+        unitsByGen[g].forEach(u => {
+          const desired = u.sortKey - u.w / 2;
+          u.x = Math.max(cursor, desired);
+          u.members.forEach((m, idx) => { posMap[m] = { x: u.x + idx * (CARD_W + COUPLE_GAP), y: PAD_Y + g * ROW_H }; });
+          cursor = u.x + u.w + UNIT_GAP;
+        });
+      }
+      // Bottom-up: center parents over their children where possible
+      for (let g = numGens - 2; g >= 0; g--) {
+        unitsByGen[g].forEach(u => {
+          const cxs = [];
+          u.members.forEach(m => (PEOPLE[m].children || []).forEach(cid => { if (posMap[cid]) cxs.push(posMap[cid].x + CARD_W / 2); }));
+          u.sortKey = cxs.length ? cxs.reduce((a, b) => a + b, 0) / cxs.length : (u.x + u.w / 2);
+        });
+        unitsByGen[g].sort((a, b) => a.sortKey - b.sortKey);
+        let cursor = PAD_X;
+        unitsByGen[g].forEach(u => {
+          const desired = u.sortKey - u.w / 2;
+          u.x = Math.max(cursor, desired);
+          u.members.forEach((m, idx) => { posMap[m] = { x: u.x + idx * (CARD_W + COUPLE_GAP), y: PAD_Y + g * ROW_H }; });
+          cursor = u.x + u.w + UNIT_GAP;
+        });
+      }
+    }
+
+    let maxX = 800;
+    Object.values(posMap).forEach(pt => { if (pt.x + CARD_W + 100 > maxX) maxX = pt.x + CARD_W + 100; });
+    const worldH = PAD_Y + numGens * ROW_H + 80;
+    famState.posMap = posMap;
+    famState.worldW = maxX;
+    famState.worldH = worldH;
+
+    // 4. Draw orthogonal SVG family connectors (marriages + parent-to-children buses)
+    const svg = document.getElementById('famEdgesSvg');
+    svg.setAttribute('width', maxX);
+    svg.setAttribute('height', worldH);
+    let pathsHtml = '';
+
+    // Marriage lines
+    for (let g = 0; g < numGens; g++) {
+      unitsByGen[g].forEach(u => {
+        if (u.members.length === 2) {
+          const a = posMap[u.members[0]], b = posMap[u.members[1]];
+          const y = a.y + CARD_H / 2;
+          const x1 = a.x + CARD_W, x2 = b.x, mx = (x1 + x2) / 2;
+          pathsHtml += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#C5A059" stroke-width="2.2" />`;
+          pathsHtml += `<circle cx="${mx}" cy="${y}" r="5" fill="#FFFDF9" stroke="#C5A059" stroke-width="1.6" />`;
+        }
+      });
+    }
+
+    // Parent -> Children orthogonal buses grouped by family
+    const famMap = new Map();
+    connIds.forEach(cid => {
+      const prs = (PEOPLE[cid].parents || []).filter(pid => posMap[pid]).sort();
+      if (!prs.length) return;
+      const key = prs.join('|');
+      if (!famMap.has(key)) famMap.set(key, { parents: prs, children: [] });
+      famMap.get(key).children.push(cid);
+    });
+
+    let busIdx = 0;
+    famMap.forEach(({ parents, children }) => {
+      const p1 = posMap[parents[0]];
+      const p2 = parents[1] ? posMap[parents[1]] : null;
+      const startX = p2 ? ((p1.x + CARD_W + p2.x) / 2) : (p1.x + CARD_W / 2);
+      const startY = p2 ? (p1.y + CARD_H / 2 + 5) : (p1.y + CARD_H);
+      const cPoints = children.map(cid => ({ x: posMap[cid].x + CARD_W / 2, y: posMap[cid].y }));
+      const minChildY = Math.min(...cPoints.map(c => c.y));
+      // Slight vertical stagger so parallel sibling buses never overlap!
+      const stagger = ((busIdx++ % 5) - 2) * 5;
+      const busY = Math.min(minChildY - 22, startY + 34) + stagger;
+      const bm = BRANCH_META[PEOPLE[parents[0]].branch] || BRANCH_META.other;
+      const col = bm.ink;
+
+      // Vertical stem from parent/couple down to busY
+      pathsHtml += `<path d="M ${startX.toFixed(1)} ${startY.toFixed(1)} L ${startX.toFixed(1)} ${busY.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.8" opacity="0.62" />`;
+      // Horizontal bus connecting startX and all children X
+      const xs = [startX, ...cPoints.map(c => c.x)];
+      const minBusX = Math.min(...xs), maxBusX = Math.max(...xs);
+      pathsHtml += `<path d="M ${minBusX.toFixed(1)} ${busY.toFixed(1)} L ${maxBusX.toFixed(1)} ${busY.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.8" opacity="0.62" />`;
+      // Vertical stems down to each child
+      cPoints.forEach(cp => {
+        pathsHtml += `<path d="M ${cp.x.toFixed(1)} ${busY.toFixed(1)} L ${cp.x.toFixed(1)} ${cp.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.8" opacity="0.62" />`;
+      });
+    });
+    svg.innerHTML = pathsHtml;
+
+    // 5. Render Generation Labels & Famytale-style Person Cards
+    const layer = document.getElementById('famNodesLayer');
+    layer.style.width = maxX + 'px';
+    layer.style.height = worldH + 'px';
+    let nodesHtml = '';
+
+    const sergeyGen = genMap[BASE.rootId] ?? (numGens - 1);
+    for (let g = 0; g < numGens; g++) {
+      const diff = sergeyGen - g;
+      const lbl = diff === 0 ? 'Поколение Сергея' : diff > 0 ? `Поколение +${diff}` : `Поколение ${diff}`;
+      nodesHtml += `<div class="fam-gen-label" style="top:${PAD_Y + g * ROW_H + 24}px">${lbl}</div>`;
+    }
+
+    connIds.forEach(id => {
+      const p = PEOPLE[id];
+      const pt = posMap[id];
+      const bm = BRANCH_META[p.branch] || BRANCH_META.other;
+      const yrs = [p.birthYear, p.deathYear].filter(Boolean).join('–');
+      const savedPhoto = localStorage.getItem('rokin_photo_' + id);
+      const isFoc = id === (state.centerId || BASE.rootId);
+      const isMyst = state.mysteryMode && isMystery(p);
+      const avatarBg = p.sex === 'F' ? '#8C4A32' : bm.ink;
+      const initials = (p.name || '?').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      nodesHtml += `
+        <div class="fam-card${isFoc ? ' is-focus' : ''}${isMyst ? ' is-mystery' : ''}" data-id="${id}" style="left:${pt.x.toFixed(1)}px; top:${pt.y.toFixed(1)}px; border-top-color:${bm.ink}">
+          ${p.status === 'hypothesis' ? '<span class="fam-badge hyp">Гипотеза</span>' : ''}
+          <div class="fam-card-top">
+            <div class="fam-avatar" style="background:${avatarBg}">${savedPhoto ? `<img src="${savedPhoto}" alt="" />` : initials}</div>
+            <div class="fam-name">${p.name}</div>
           </div>
+          <div class="fam-meta">${yrs || 'Даты уточняются'}${p.birthPlace ? ' • ' + p.birthPlace : ''}</div>
         </div>
       `;
-    }).join('');
-
-    canvas.querySelectorAll('.tree-node-card').forEach(card => {
+    });
+    layer.innerHTML = nodesHtml;
+    layer.querySelectorAll('.fam-card').forEach(card => {
       card.addEventListener('click', () => openPersonDrawer(card.dataset.id));
     });
+
+    if (famState.scope === 'all') centerFamOn(state.centerId || BASE.rootId);
+    else fitFamTree();
   }
 
   // --- Directory View ---
