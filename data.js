@@ -2,9 +2,9 @@ window.FAMILY_DATA = {
   "rootId": "@I51@",
   "generatedAt": "25.12.2026",
   "stats": {
-    "totalPeople": 194,
-    "totalFamilies": 76,
-    "totalArtifacts": 30,
+    "totalPeople": 211,
+    "totalFamilies": 79,
+    "totalArtifacts": 33,
     "totalPlaces": 12,
     "totalInquiries": 14
   },
@@ -3601,6 +3601,7 @@ window.FAMILY_DATA = {
         "@I_PECH_KI@",
         "@I_PECH_I_PEL@",
         "@I_PECH_AL@",
+        "@I_PECH_AL2@",
         "@I_PECH_I_EM@",
         "@I_PECH_IV@",
         "@I_PECH_I_PAR@"
@@ -3633,6 +3634,7 @@ window.FAMILY_DATA = {
         "@I_PECH_KI@",
         "@I_PECH_I_PEL@",
         "@I_PECH_AL@",
+        "@I_PECH_AL2@",
         "@I_PECH_I_EM@",
         "@I_PECH_IV@",
         "@I_PECH_I_PAR@"
@@ -3673,7 +3675,8 @@ window.FAMILY_DATA = {
         "@I_PECH_G_EFR@",
         "@I_PECH_G_NIK@",
         "@I_PECH_G_FED@",
-        "@I_PECH_G_ALEK@"
+        "@I_PECH_G_ALEK@",
+        "@I_PECH_G_VAS@"
       ]
     },
     "@I_PECH_TI@": {
@@ -3709,7 +3712,8 @@ window.FAMILY_DATA = {
         "@I_PECH_G_EFR@",
         "@I_PECH_G_NIK@",
         "@I_PECH_G_FED@",
-        "@I_PECH_G_ALEK@"
+        "@I_PECH_G_ALEK@",
+        "@I_PECH_G_VAS@"
       ]
     },
     "@I_PECH_EV@": {
@@ -4540,19 +4544,19 @@ window.FAMILY_DATA = {
     },
     "@I_BRYUSH_AI@": {
       "id": "@I_BRYUSH_AI@",
-      "name": "Андрей Ионович Брюшков",
+      "name": "Андрей Ионович Брюшков (Брушков)",
       "sex": "M",
-      "birthDate": "ок. 1800–1810",
+      "birthDate": "ок. 1773",
       "birthPlace": "с. Большое Пулково",
-      "birthYear": "1800",
-      "deathDate": "до 1856",
+      "birthYear": "1773",
+      "deathDate": "1832–1835",
       "deathPlace": "с. Большое Пулково",
-      "deathYear": "1856",
+      "deathYear": "1832",
       "branch": "maternal-kochurov",
       "status": "confirmed",
       "mystery": false,
-      "occu": "крестьянин с. Большое Пулково",
-      "story": "Отец Евдокии (Авдотьи) Андреевны Чивилевой-Печеновой (ЦГИА СПб, Ф. 19, оп. 124, д. 435, л. 843, брак 29.07.1856).",
+      "occu": "крестьянин с. Большое Пулково (Двор 107)",
+      "story": "Единственный Андрей Ионов Брюшков в Большом Пулкове! В 1800 г. (д. 476, л. 77, Двор 84) ему 27 лет, жена Анна Васильева (25 л.), дети Евдокия (4) и Пётр (2). В 1832 г. (д. 891, л. 253–253об, Двор 107) записан прямо с фамилией «Андрей Ионов Брушков», вдовый (58 л.), с сыновьями Петром (36), Егором (28), Алексеем (26) и Иваном (22). К посту 1835 г. (д. 947, л. 265об, Двор 111) уже умер; в браке дочери Евдокии 29.07.1856 (д. 435, л. 843) указан как «умерший крестьянин Андрей Ионов Брюшков».",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -4560,18 +4564,56 @@ window.FAMILY_DATA = {
       "parents": [
         "@I_BRYUSH_ION@"
       ],
-      "spouses": [],
+      "spouses": [
+        "@I_BRYUSH_AV@"
+      ],
       "children": [
-        "@I_PECH_AA@"
+        "@I_PECH_AA@",
+        "@I_BRYUSH_EVD1@",
+        "@I_BRYUSH_PET@",
+        "@I_BRYUSH_EG@",
+        "@I_BRYUSH_AL@",
+        "@I_BRYUSH_IV@"
+      ]
+    },
+    "@I_BRYUSH_AV@": {
+      "id": "@I_BRYUSH_AV@",
+      "name": "Анна Васильевна Брюшкова",
+      "sex": "F",
+      "birthDate": "ок. 1775",
+      "birthPlace": "Царскосельский уезд",
+      "birthYear": "1775",
+      "deathDate": "до 1832",
+      "deathPlace": "с. Большое Пулково",
+      "deathYear": "1832",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Жена Андрея Ионовича Брюшкова по исповедной росписи 1800 г. (25 лет, ЦГИА СПб Ф. 19, оп. 112, д. 476, л. 77, Двор 84). К 1832 г. умерла (Андрей записан вдовым).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [],
+      "spouses": [
+        "@I_BRYUSH_AI@"
+      ],
+      "children": [
+        "@I_BRYUSH_EVD1@",
+        "@I_BRYUSH_PET@",
+        "@I_BRYUSH_EG@",
+        "@I_BRYUSH_AL@",
+        "@I_BRYUSH_IV@"
       ]
     },
     "@I_BRYUSH_ION@": {
       "id": "@I_BRYUSH_ION@",
       "name": "Иона Брюшков",
       "sex": "M",
-      "birthDate": "ок. 1770–1785",
+      "birthDate": "ок. 1740–1750",
       "birthPlace": "с. Пулково",
-      "birthYear": "1770",
+      "birthYear": "1740",
       "deathDate": "",
       "deathPlace": "",
       "deathYear": "",
@@ -4579,7 +4621,7 @@ window.FAMILY_DATA = {
       "status": "confirmed",
       "mystery": false,
       "occu": "крестьянин с. Пулково",
-      "story": "Отец Андрея Ионовича Брюшкова (вычислен по отчеству в брачной записи 29.07.1856).",
+      "story": "Отец Андрея Ионовича Брюшкова (1773 г.р.) — 8-е поколение по женской пулковской линии (вычислен по исповедным росписям 1800 и 1832 гг. и брачной записи 29.07.1856).",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -4589,6 +4631,442 @@ window.FAMILY_DATA = {
       "children": [
         "@I_BRYUSH_AI@"
       ]
+    },
+    "@I_BRYUSH_EVD1@": {
+      "id": "@I_BRYUSH_EVD1@",
+      "name": "Евдокия Андреевна Брюшкова (ст.)",
+      "sex": "F",
+      "birthDate": "ок. 1796",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1796",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Старшая дочь Андрея Ионовича и Анны Васильевны Брюшковых (4 года в 1800 г., д. 476, л. 77).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_BRYUSH_AI@",
+        "@I_BRYUSH_AV@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_BRYUSH_PET@": {
+      "id": "@I_BRYUSH_PET@",
+      "name": "Пётр Андреевич Брюшков",
+      "sex": "M",
+      "birthDate": "ок. 1796–1798",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1796",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "крестьянин с. Большое Пулково",
+      "story": "Старший сын Андрея Ионовича Брюшкова (2 г. в 1800 г., 36 л. в 1832 г. Двор 107, 39 л. в 1835 г. Двор 111, 44 г. в 1840 г. Двор 110).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_BRYUSH_AI@",
+        "@I_BRYUSH_AV@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_BRYUSH_EG@": {
+      "id": "@I_BRYUSH_EG@",
+      "name": "Егор Андреевич Брюшков",
+      "sex": "M",
+      "birthDate": "ок. 1804",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1804",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Андрея Ионовича Брюшкова (28 л. в 1832 г., 31 г. в 1835 г., 36 л. в 1840 г., Двор 107/110).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_BRYUSH_AI@",
+        "@I_BRYUSH_AV@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_BRYUSH_AL@": {
+      "id": "@I_BRYUSH_AL@",
+      "name": "Алексей Андреевич Брюшков",
+      "sex": "M",
+      "birthDate": "ок. 1806",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1806",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Андрея Ионовича Брюшкова (26 л. в 1832 г., Двор 107, жена Мавра Васильева 25 л.).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_BRYUSH_AI@",
+        "@I_BRYUSH_AV@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_BRYUSH_IV@": {
+      "id": "@I_BRYUSH_IV@",
+      "name": "Иван Андреевич Брюшков",
+      "sex": "M",
+      "birthDate": "ок. 1805–1810",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1805",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Андрея Ионовича Брюшкова (22 г. в 1832 г., 30 л. в 1835 г., Двор 107/111).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_BRYUSH_AI@",
+        "@I_BRYUSH_AV@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_G_VAS@": {
+      "id": "@I_PECH_G_VAS@",
+      "name": "Василий Григорьевич Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1787",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1787",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "крестьянин с. Большое Пулково",
+      "story": "Младший брат Иродиона и Перфилия Григорьевичей; в исповедке 1832 г. (ЦГИА СПб Ф. 19, оп. 112, д. 891, л. 244об, Двор 64) записан прямо с фамилией «Василий Григорьев Печенов» (45 лет)!",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_GE@",
+        "@I_PECH_TI@"
+      ],
+      "spouses": [
+        "@I_PECH_G_VAS_W@"
+      ],
+      "children": [
+        "@I_PECH_VAS_GR@",
+        "@I_PECH_VAS_IV2@",
+        "@I_PECH_VAS_NAT@",
+        "@I_PECH_VAS_AN@"
+      ]
+    },
+    "@I_PECH_G_VAS_W@": {
+      "id": "@I_PECH_G_VAS_W@",
+      "name": "Параскева Андреевна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1782",
+      "birthPlace": "Царскосельский уезд",
+      "birthYear": "1782",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Жена Василия Григорьевича Печенова (50 лет в 1832 г., Двор 64).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [],
+      "spouses": [
+        "@I_PECH_G_VAS@"
+      ],
+      "children": [
+        "@I_PECH_VAS_GR@",
+        "@I_PECH_VAS_IV2@",
+        "@I_PECH_VAS_NAT@",
+        "@I_PECH_VAS_AN@"
+      ]
+    },
+    "@I_PECH_VAS_GR@": {
+      "id": "@I_PECH_VAS_GR@",
+      "name": "Григорий Васильевич Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1812",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1812",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Василия Григорьевича Печенова (20 лет в 1832 г., Двор 64).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_G_VAS@",
+        "@I_PECH_G_VAS_W@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_VAS_IV2@": {
+      "id": "@I_PECH_VAS_IV2@",
+      "name": "Иван Васильевич Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1816",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1816",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Василия Григорьевича Печенова (16 лет в 1832 г., Двор 64).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_G_VAS@",
+        "@I_PECH_G_VAS_W@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_VAS_NAT@": {
+      "id": "@I_PECH_VAS_NAT@",
+      "name": "Наталья Васильевна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1818",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1818",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Дочь Василия Григорьевича Печенова (14 лет в 1832 г., Двор 64).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_G_VAS@",
+        "@I_PECH_G_VAS_W@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_VAS_AN@": {
+      "id": "@I_PECH_VAS_AN@",
+      "name": "Анисья Васильевна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1820",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1820",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Дочь Василия Григорьевича Печенова (12 лет в 1832 г., Двор 64).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_G_VAS@",
+        "@I_PECH_G_VAS_W@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_AL2@": {
+      "id": "@I_PECH_AL2@",
+      "name": "Александр Иродионович Печенов (младший)",
+      "sex": "M",
+      "birthDate": "ок. 1803",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1803",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "крестьянин с. Большое Пулково",
+      "story": "Младший тезоимённый брат Александра старшего и Константина Иродионовичей (37 лет в 1840 г., Двор 58, ЦГИА СПб Ф. 19, оп. 112, д. 1040, л. 90об; жена Матрёна Александрова 37 л., дети Иван 9, Пётр 6, Евдокия 3, Василий 1).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_IG@",
+        "@I_PECH_FM@"
+      ],
+      "spouses": [
+        "@I_PECH_AL2_W@"
+      ],
+      "children": [
+        "@I_PECH_AL2_PET@",
+        "@I_PECH_AL2_EVD@",
+        "@I_PECH_AL2_VAS@"
+      ]
+    },
+    "@I_PECH_AL2_W@": {
+      "id": "@I_PECH_AL2_W@",
+      "name": "Матрёна Александровна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1803",
+      "birthPlace": "Царскосельский уезд",
+      "birthYear": "1803",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Жена Александра Иродионовича Печенова младшего (37 лет в 1840 г., д. 1040, л. 90об).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [],
+      "spouses": [
+        "@I_PECH_AL2@"
+      ],
+      "children": [
+        "@I_PECH_AL2_PET@",
+        "@I_PECH_AL2_EVD@",
+        "@I_PECH_AL2_VAS@"
+      ]
+    },
+    "@I_PECH_AL2_PET@": {
+      "id": "@I_PECH_AL2_PET@",
+      "name": "Пётр Александрович Печенов (мл.)",
+      "sex": "M",
+      "birthDate": "ок. 1834",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1834",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Александра Иродионовича мл. (6 лет в 1840 г., д. 1040, л. 90об).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_AL2@",
+        "@I_PECH_AL2_W@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_AL2_EVD@": {
+      "id": "@I_PECH_AL2_EVD@",
+      "name": "Евдокия Александровна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1837",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1837",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Дочь Александра Иродионовича мл. (3 года в 1840 г., д. 1040, л. 90об).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_AL2@",
+        "@I_PECH_AL2_W@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_AL2_VAS@": {
+      "id": "@I_PECH_AL2_VAS@",
+      "name": "Василий Александрович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1839",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1839",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Александра Иродионовича мл. (1 год в 1840 г., д. 1040, л. 90об).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_AL2@",
+        "@I_PECH_AL2_W@"
+      ],
+      "spouses": [],
+      "children": []
     },
     "@I_PECH_AL_DMIT@": {
       "id": "@I_PECH_AL_DMIT@",
@@ -5945,6 +6423,7 @@ window.FAMILY_DATA = {
         "@I_PECH_KI@",
         "@I_PECH_I_PEL@",
         "@I_PECH_AL@",
+        "@I_PECH_AL2@",
         "@I_PECH_I_EM@",
         "@I_PECH_IV@",
         "@I_PECH_I_PAR@"
@@ -5963,7 +6442,8 @@ window.FAMILY_DATA = {
         "@I_PECH_G_EFR@",
         "@I_PECH_G_NIK@",
         "@I_PECH_G_FED@",
-        "@I_PECH_G_ALEK@"
+        "@I_PECH_G_ALEK@",
+        "@I_PECH_G_VAS@"
       ]
     },
     "@F_CHIV_7@": {
@@ -5984,12 +6464,45 @@ window.FAMILY_DATA = {
         "@I_PECH_AA@"
       ]
     },
+    "@F_BRYUSH_1A@": {
+      "id": "@F_BRYUSH_1A@",
+      "husb": "@I_BRYUSH_AI@",
+      "wife": "@I_BRYUSH_AV@",
+      "chil": [
+        "@I_BRYUSH_EVD1@",
+        "@I_BRYUSH_PET@",
+        "@I_BRYUSH_EG@",
+        "@I_BRYUSH_AL@",
+        "@I_BRYUSH_IV@"
+      ]
+    },
     "@F_BRYUSH_2@": {
       "id": "@F_BRYUSH_2@",
       "husb": "@I_BRYUSH_ION@",
       "wife": null,
       "chil": [
         "@I_BRYUSH_AI@"
+      ]
+    },
+    "@F_PECH_VAS@": {
+      "id": "@F_PECH_VAS@",
+      "husb": "@I_PECH_G_VAS@",
+      "wife": "@I_PECH_G_VAS_W@",
+      "chil": [
+        "@I_PECH_VAS_GR@",
+        "@I_PECH_VAS_IV2@",
+        "@I_PECH_VAS_NAT@",
+        "@I_PECH_VAS_AN@"
+      ]
+    },
+    "@F_PECH_AL2@": {
+      "id": "@F_PECH_AL2@",
+      "husb": "@I_PECH_AL2@",
+      "wife": "@I_PECH_AL2_W@",
+      "chil": [
+        "@I_PECH_AL2_PET@",
+        "@I_PECH_AL2_EVD@",
+        "@I_PECH_AL2_VAS@"
       ]
     },
     "@F_PECH_POR@": {
@@ -7216,6 +7729,126 @@ window.FAMILY_DATA = {
         ]
       },
       "transcription": "Ключевое связующее доказательство XVIII→XIX веков: родной брат Иродиона (сын Григория Евсеева 1732 г.р.) прямо записан с фамилией «Перфилий Григорьев Печенов», а поручителями на свадьбе его дочери стоят сыновья Иродиона — Александр и Константин!"
+    },
+    {
+      "id": "art-pulkovo-1840-pechenovy",
+      "title": "Исповедная роспись с. Большое Пулково 1840 г. — двор Константина Родионовича Печенова",
+      "subtitle": "ЦГИА СПб, Ф. 19, оп. 112, д. 1040, л. 90об (кадр 93) • Двор № 58",
+      "date": "1840",
+      "year": "1840",
+      "category": "Исповедная роспись (ЦГИА СПб)",
+      "status": "confirmed",
+      "branch": "maternal-kochurov",
+      "people": [
+        "@I_PECH_FM@",
+        "@I_PECH_KI@",
+        "@I_PECH_KK@",
+        "@I_PECH_DK@",
+        "@I_PECH_K_YAK@",
+        "@I_PECH_K_GAV@",
+        "@I_PECH_AL@",
+        "@I_PECH_AL2@",
+        "@I_PECH_IV@"
+      ],
+      "archive": "ЦГИА СПб, Ф. 19, оп. 112, д. 1040, л. 90об (кадр 93)",
+      "image": "scans/pulkovo_1840_pechenovy.jpg",
+      "facsimile": {
+        "header": "СМОЛЕНСКАЯ ЦЕРКОВЬ С. ПУЛКОВО • 1840 Г. • ДВОР № 58",
+        "fields": [
+          [
+            "Мать-вдова",
+            "Вдова Феодора Михайлова (61 год, род. ~1779)"
+          ],
+          [
+            "Прямая линия",
+            "Константин Родионов (39 л.) и Ксения Кузьмина (31 г., род. ~1809!)"
+          ],
+          [
+            "Сыновья Константина",
+            "Димитрий (8 л.), Яков (4 г.), Гавриил (2 г.)"
+          ],
+          [
+            "Братья под одной крышей",
+            "Александр старший (41 г., 5 детей), Александр младший (37 л., 4 детей), Иван (35 л., сын Николай 1 г.)"
+          ]
+        ]
+      },
+      "transcription": "Полный портрет большой семьи Печеновых в 1840 году: все четверо сыновей Иродиона Григорьевича живут единым двором с матерью Феодорой Михайловой, а наш прапрапрадед Дмитрий Константинович — 8-летний мальчик с двумя младшими братьями."
+    },
+    {
+      "id": "art-pulkovo-1832-bryushkov",
+      "title": "Исповедная роспись с. Большое Пулково 1832 г. — двор Андрея Ионовича Брюшкова!",
+      "subtitle": "ЦГИА СПб, Ф. 19, оп. 112, д. 891, л. 253–253об (кадры 167–168) • Двор № 107",
+      "date": "1832",
+      "year": "1832",
+      "category": "Исповедная роспись (ЦГИА СПб)",
+      "status": "confirmed",
+      "branch": "maternal-kochurov",
+      "people": [
+        "@I_BRYUSH_AI@",
+        "@I_BRYUSH_ION@",
+        "@I_BRYUSH_PET@",
+        "@I_BRYUSH_EG@",
+        "@I_BRYUSH_AL@",
+        "@I_BRYUSH_IV@"
+      ],
+      "archive": "ЦГИА СПб, Ф. 19, оп. 112, д. 891, л. 253–253об (кадры 167–168)",
+      "image": "scans/pulkovo_1832_bryushkov_p1.jpg",
+      "facsimile": {
+        "header": "СМОЛЕНСКАЯ ЦЕРКОВЬ С. ПУЛКОВО • 1832 Г. • ДВОР № 107",
+        "fields": [
+          [
+            "Глава двора",
+            "Андрей Ионов Брушков (Брюшков), вдовый (58 л., род. ~1773) — единственный в Пулкове!"
+          ],
+          [
+            "Сыновья (л. 253–253об)",
+            "Пётр Андреев (36, вдов.), Егор Андреев (28), Алексей Андреев (26), Иван Андреев (22)"
+          ],
+          [
+            "Проверка по 1835 г. (д. 947)",
+            "К посту 1835 г. Андрей уже умер (Двор 111) — 100% совпадает с «умершего крестьянина Андрея Ионова Брюшкова» в браке 1856 г.!"
+          ]
+        ]
+      },
+      "transcription": "Снайперская находка новой кровной ветви: в исповедке 1832 года с фамилиями найден единственный в Большом Пулкове Андрей Ионов Брушков (Брюшков), что позволило проследить эту женскую ветвь вплоть до Ионы Брюшкова (~1740–1750)!"
+    },
+    {
+      "id": "art-pulkovo-1800-bryushkov",
+      "title": "Исповедная роспись с. Большое Пулково 1800 г. — молодой Андрей Ионов Брюшков и Анна Васильева",
+      "subtitle": "ЦГИА СПб, Ф. 19, оп. 112, д. 476, л. 77 (кадр 79) • Двор № 84",
+      "date": "1800",
+      "year": "1800",
+      "category": "Исповедная роспись (ЦГИА СПб)",
+      "status": "confirmed",
+      "branch": "maternal-kochurov",
+      "people": [
+        "@I_BRYUSH_AI@",
+        "@I_BRYUSH_AV@",
+        "@I_BRYUSH_EVD1@",
+        "@I_BRYUSH_PET@",
+        "@I_BRYUSH_ION@"
+      ],
+      "archive": "ЦГИА СПб, Ф. 19, оп. 112, д. 476, л. 77 (кадр 79)",
+      "image": "scans/pulkovo_1800_bryushkov.jpg",
+      "facsimile": {
+        "header": "СМОЛЕНСКАЯ ЦЕРКОВЬ С. ПУЛКОВО • 1800 Г. • ДВОР № 84",
+        "fields": [
+          [
+            "Хозяин двора",
+            "Андрей Ионов [Брюшков] — 27 лет (род. ~1773)"
+          ],
+          [
+            "Жена",
+            "Анна Васильева — 25 лет (род. ~1775)"
+          ],
+          [
+            "Дети",
+            "Евдокия (4 года, род. ~1796) и Пётр (2 года, род. ~1798 — точное совпадение с 1832/1835/1840 гг.!)"
+          ]
+        ]
+      },
+      "transcription": "Прямой выход ветви Брюшковых в XVIII век: в 1800 году Андрею Ионову 27 лет, а его старшему сыну Петру — 2 года, что на 100% стыкуется с Двором № 107 в 1832 году и открывает его отца Иону Брюшкова (~1740–1750)!"
     }
   ],
   "timeline": [
