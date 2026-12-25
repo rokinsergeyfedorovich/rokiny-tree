@@ -2,10 +2,10 @@ window.FAMILY_DATA = {
   "rootId": "@I51@",
   "generatedAt": "25.12.2026",
   "stats": {
-    "totalPeople": 153,
-    "totalFamilies": 63,
-    "totalArtifacts": 23,
-    "totalPlaces": 11,
+    "totalPeople": 181,
+    "totalFamilies": 69,
+    "totalArtifacts": 24,
+    "totalPlaces": 12,
     "totalInquiries": 14
   },
   "people": {
@@ -2510,7 +2510,7 @@ window.FAMILY_DATA = {
       "name": "Елена Ильинична Прохорова (ур. Тришина)",
       "sex": "F",
       "birthDate": "7 июл. 1910",
-      "birthPlace": "",
+      "birthPlace": "с. Кочелаево, Ковылкинский р-н, Мордовия",
       "birthYear": "1910",
       "deathDate": "27 окт. 1989",
       "deathPlace": "",
@@ -3089,7 +3089,7 @@ window.FAMILY_DATA = {
       "name": "Александр Тимофеевич Прохоров",
       "sex": "M",
       "birthDate": "10 ноя. 1910",
-      "birthPlace": "",
+      "birthPlace": "с. Кочелаево (предполож.), Ковылкинский р-н, Мордовия",
       "birthYear": "1910",
       "deathDate": "20 мар. 1967",
       "deathPlace": "",
@@ -3469,7 +3469,8 @@ window.FAMILY_DATA = {
         "@I_PECH_AA@"
       ],
       "children": [
-        "@I_CHIV_FD@"
+        "@I_CHIV_FD@",
+        "@I_PECH_D_AN@"
       ]
     },
     "@I_PECH_AA@": {
@@ -3496,7 +3497,8 @@ window.FAMILY_DATA = {
         "@I_PECH_DK@"
       ],
       "children": [
-        "@I_CHIV_FD@"
+        "@I_CHIV_FD@",
+        "@I_PECH_D_AN@"
       ]
     },
     "@I_PECH_KI@": {
@@ -3527,7 +3529,9 @@ window.FAMILY_DATA = {
         "@I_PECH_KK@"
       ],
       "children": [
-        "@I_PECH_DK@"
+        "@I_PECH_DK@",
+        "@I_PECH_K_YAK@",
+        "@I_PECH_K_GAV@"
       ]
     },
     "@I_PECH_KK@": {
@@ -3554,7 +3558,9 @@ window.FAMILY_DATA = {
         "@I_PECH_KI@"
       ],
       "children": [
-        "@I_PECH_DK@"
+        "@I_PECH_DK@",
+        "@I_PECH_K_YAK@",
+        "@I_PECH_K_GAV@"
       ]
     },
     "@I_PECH_IG@": {
@@ -3586,7 +3592,12 @@ window.FAMILY_DATA = {
         "@I_PECH_FM@"
       ],
       "children": [
-        "@I_PECH_KI@"
+        "@I_PECH_KI@",
+        "@I_PECH_I_PEL@",
+        "@I_PECH_AL@",
+        "@I_PECH_I_EM@",
+        "@I_PECH_IV@",
+        "@I_PECH_I_PAR@"
       ]
     },
     "@I_PECH_FM@": {
@@ -3613,7 +3624,12 @@ window.FAMILY_DATA = {
         "@I_PECH_IG@"
       ],
       "children": [
-        "@I_PECH_KI@"
+        "@I_PECH_KI@",
+        "@I_PECH_I_PEL@",
+        "@I_PECH_AL@",
+        "@I_PECH_I_EM@",
+        "@I_PECH_IV@",
+        "@I_PECH_I_PAR@"
       ]
     },
     "@I_PECH_GE@": {
@@ -3643,7 +3659,15 @@ window.FAMILY_DATA = {
         "@I_PECH_TI@"
       ],
       "children": [
-        "@I_PECH_IG@"
+        "@I_PECH_IG@",
+        "@I_PECH_G_ANN@",
+        "@I_PECH_G_FIL@",
+        "@I_PECH_G_POR@",
+        "@I_PECH_G_IR@",
+        "@I_PECH_G_EFR@",
+        "@I_PECH_G_NIK@",
+        "@I_PECH_G_FED@",
+        "@I_PECH_G_ALEK@"
       ]
     },
     "@I_PECH_TI@": {
@@ -3671,7 +3695,15 @@ window.FAMILY_DATA = {
         "@I_PECH_GE@"
       ],
       "children": [
-        "@I_PECH_IG@"
+        "@I_PECH_IG@",
+        "@I_PECH_G_ANN@",
+        "@I_PECH_G_FIL@",
+        "@I_PECH_G_POR@",
+        "@I_PECH_G_IR@",
+        "@I_PECH_G_EFR@",
+        "@I_PECH_G_NIK@",
+        "@I_PECH_G_FED@",
+        "@I_PECH_G_ALEK@"
       ]
     },
     "@I_PECH_EV@": {
@@ -3696,15 +3728,757 @@ window.FAMILY_DATA = {
       "parents": [],
       "spouses": [],
       "children": [
-        "@I_PECH_GE@"
+        "@I_PECH_GE@",
+        "@I_PECH_ARS@",
+        "@I_PECH_SIM@"
       ]
+    },
+    "@I_PECH_ARS@": {
+      "id": "@I_PECH_ARS@",
+      "name": "Арсений Евсеев [Печенов]",
+      "sex": "M",
+      "birthDate": "ок. 1722",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1722",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "крестьянин с. Пулково",
+      "story": "Старший брат Григория Евсеева (58 лет в 1780 г., Двор № 47 с. Пулково, ЦГИА СПб ф. 19, оп. 112, д. 289, л. 77).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_EV@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_SIM@": {
+      "id": "@I_PECH_SIM@",
+      "name": "Симеон Евсеев [Печенов]",
+      "sex": "M",
+      "birthDate": "ок. 1725",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1725",
+      "deathDate": "до 1780",
+      "deathPlace": "с. Пулково",
+      "deathYear": "1780",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Брат Арсения и Григория Евсеевых; его дети Фёдор (18) и Пелагея (16) в 1780 г. жили у дяди Арсения во Дворе № 47.",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_EV@"
+      ],
+      "spouses": [],
+      "children": [
+        "@I_PECH_SIM_F@",
+        "@I_PECH_SIM_P@"
+      ]
+    },
+    "@I_PECH_SIM_F@": {
+      "id": "@I_PECH_SIM_F@",
+      "name": "Фёдор Симеонов [Печенов]",
+      "sex": "M",
+      "birthDate": "ок. 1762",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1762",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Племянник Арсения и Григория Евсеевых (18 лет в 1780 г., Двор № 47).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_SIM@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_SIM_P@": {
+      "id": "@I_PECH_SIM_P@",
+      "name": "Пелагея Симеонова [Печенова]",
+      "sex": "F",
+      "birthDate": "ок. 1764",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1764",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Племянница Арсения и Григория Евсеевых (16 лет в 1780 г., Двор № 47).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_SIM@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_G_ANN@": {
+      "id": "@I_PECH_G_ANN@",
+      "name": "Анна Григорьевна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1760",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1760",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Старшая дочь Григория Евсеева (20 лет в 1780 г., Двор № 48).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_GE@",
+        "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_G_FIL@": {
+      "id": "@I_PECH_G_FIL@",
+      "name": "Филип Григорьевич Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1762",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1762",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Григория Евсеева (18 лет в 1780 г., Двор № 48).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_GE@",
+        "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_G_POR@": {
+      "id": "@I_PECH_G_POR@",
+      "name": "Порфирий (Перфилий) Григорьевич Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1765",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1765",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Григория Евсеева (15 лет в 1780 г., 33 года в 1800 г., Двор № 41).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_GE@",
+        "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_G_IR@": {
+      "id": "@I_PECH_G_IR@",
+      "name": "Ирина Григорьевна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1771",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1771",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Дочь Григория Евсеева (9 лет в 1780 г.).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_GE@",
+        "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_G_EFR@": {
+      "id": "@I_PECH_G_EFR@",
+      "name": "Ефрем Григорьевич Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1772",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1772",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Григория Евсеева (8 лет в 1780 г., 29 лет в 1800 г.).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_GE@",
+        "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_G_NIK@": {
+      "id": "@I_PECH_G_NIK@",
+      "name": "Никита Григорьевич Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1773",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1773",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Григория Евсеева (7 лет в 1780 г.).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_GE@",
+        "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_G_FED@": {
+      "id": "@I_PECH_G_FED@",
+      "name": "Фёдор Григорьевич Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1774",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1774",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Григория Евсеева (26 лет в 1800 г., Двор № 41).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_GE@",
+        "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_G_ALEK@": {
+      "id": "@I_PECH_G_ALEK@",
+      "name": "Алексей Григорьевич Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1784",
+      "birthPlace": "с. Пулково",
+      "birthYear": "1784",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Младший сын Григория Евсеева (16 лет в 1800 г., Двор № 41).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_GE@",
+        "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_I_PEL@": {
+      "id": "@I_PECH_I_PEL@",
+      "name": "Пелагея Иродионовна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1797",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1797",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Старшая дочь Иродиона и Федоры (20 лет в 1817 г., Двор № 62).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_IG@",
+        "@I_PECH_FM@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_AL@": {
+      "id": "@I_PECH_AL@",
+      "name": "Александр Иродионович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1796",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1796",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "крестьянин с. Большое Пулково",
+      "story": "Старший брат Константина Иродионовича; глава Двора № 89 в 1860 г. (64 года), женат на Анне Ивановне (58 л.).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_IG@",
+        "@I_PECH_FM@"
+      ],
+      "spouses": [
+        "@I_PECH_AL_W@"
+      ],
+      "children": [
+        "@I_PECH_AL_PET@",
+        "@I_PECH_AL_IV@",
+        "@I_PECH_AL_MAX@"
+      ]
+    },
+    "@I_PECH_AL_W@": {
+      "id": "@I_PECH_AL_W@",
+      "name": "Анна Ивановна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1802",
+      "birthPlace": "Царскосельский уезд",
+      "birthYear": "1802",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Жена Александра Иродионовича Печенова (58 лет в 1860 г.).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [],
+      "spouses": [
+        "@I_PECH_AL@"
+      ],
+      "children": [
+        "@I_PECH_AL_PET@",
+        "@I_PECH_AL_IV@",
+        "@I_PECH_AL_MAX@"
+      ]
+    },
+    "@I_PECH_AL_PET@": {
+      "id": "@I_PECH_AL_PET@",
+      "name": "Пётр Александрович Печенов (Чивилев)",
+      "sex": "M",
+      "birthDate": "ок. 1830",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1830",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Двоюродный брат Дмитрия Константиновича (30 лет в 1860 г.); отец бомбардира-наводчика Георгия Петровича Чивилева.",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_AL@",
+        "@I_PECH_AL_W@"
+      ],
+      "spouses": [],
+      "children": [
+        "@I_PECH_GEORG@"
+      ]
+    },
+    "@I_PECH_GEORG@": {
+      "id": "@I_PECH_GEORG@",
+      "name": "Георгий Петрович Чивилев",
+      "sex": "M",
+      "birthDate": "ок. 1865",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1865",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "бомбардир-наводчик 23-й Артбригады",
+      "story": "Бомбардир-наводчик 23-й Артиллерийской бригады; венчался 18 октября 1893 г. (ЦГИА СПб ф. 19, оп. 127, д. 421, л. 52), поручители — Фёдор Печенов и Василий Иванов Печенов.",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_AL_PET@"
+      ],
+      "spouses": [
+        "@I_PECH_GEORG_W@"
+      ],
+      "children": []
+    },
+    "@I_PECH_GEORG_W@": {
+      "id": "@I_PECH_GEORG_W@",
+      "name": "Екатерина Николаевна Чивилева (ур. Шопирина)",
+      "sex": "F",
+      "birthDate": "ок. 1869",
+      "birthPlace": "д. Подгорное Пулково",
+      "birthYear": "1869",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Жена Георгия Петровича Чивилева (венчание 18.10.1893).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [],
+      "spouses": [
+        "@I_PECH_GEORG@"
+      ],
+      "children": []
+    },
+    "@I_PECH_AL_IV@": {
+      "id": "@I_PECH_AL_IV@",
+      "name": "Иван Александрович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1834",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1834",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Александра Иродионовича (26 лет в 1860 г.).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_AL@",
+        "@I_PECH_AL_W@"
+      ],
+      "spouses": [],
+      "children": [
+        "@I_PECH_VAS_IV@"
+      ]
+    },
+    "@I_PECH_VAS_IV@": {
+      "id": "@I_PECH_VAS_IV@",
+      "name": "Василий Иванович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1860–1870",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1860",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Поручитель вместе с Фёдором Печеновым на свадьбе Георгия Чивилева 18.10.1893.",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_AL_IV@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_AL_MAX@": {
+      "id": "@I_PECH_AL_MAX@",
+      "name": "Максим Александрович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1836",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1836",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Сын Александра Иродионовича (24 года в 1860 г.).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_AL@",
+        "@I_PECH_AL_W@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_I_EM@": {
+      "id": "@I_PECH_I_EM@",
+      "name": "Емельян Иродионович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1804",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1804",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Брат Константина Иродионовича (13 лет в 1817 г., Двор № 62).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_IG@",
+        "@I_PECH_FM@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_IV@": {
+      "id": "@I_PECH_IV@",
+      "name": "Иван Иродионович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1807",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1807",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "крестьянин с. Большое Пулково",
+      "story": "Младший брат Константина Иродионовича (8 лет в 1817 г., 53 года в 1860 г., Двор № 89, жена Ирина Иванова 51 г., 4 дочери).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_IG@",
+        "@I_PECH_FM@"
+      ],
+      "spouses": [
+        "@I_PECH_IV_W@"
+      ],
+      "children": []
+    },
+    "@I_PECH_IV_W@": {
+      "id": "@I_PECH_IV_W@",
+      "name": "Ирина Ивановна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1809",
+      "birthPlace": "Царскосельский уезд",
+      "birthYear": "1809",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Жена Ивана Иродионовича Печенова (51 год в 1860 г.).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [],
+      "spouses": [
+        "@I_PECH_IV@"
+      ],
+      "children": []
+    },
+    "@I_PECH_I_PAR@": {
+      "id": "@I_PECH_I_PAR@",
+      "name": "Параскева Иродионовна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1812",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1812",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Младшая дочь Иродиона и Федоры (5 лет в 1817 г., Двор № 62).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_IG@",
+        "@I_PECH_FM@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_K_YAK@": {
+      "id": "@I_PECH_K_YAK@",
+      "name": "Яков Константинович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1837",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1837",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Младший брат Дмитрия Константиновича (23 года в 1860 г., Двор № 89).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_KI@",
+        "@I_PECH_KK@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_K_GAV@": {
+      "id": "@I_PECH_K_GAV@",
+      "name": "Гавриил Константинович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1839",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1839",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Младший брат Дмитрия Константиновича (21 год в 1860 г., Двор № 89).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_KI@",
+        "@I_PECH_KK@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PECH_D_AN@": {
+      "id": "@I_PECH_D_AN@",
+      "name": "Анастасия Дмитриевна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1858",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1858",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Старшая сестра Фёдора Дмитриевича Чивилева-Печенова (2 года в 1860 г., 5 лет в 1863 г., ЦГИА СПб ф. 19, оп. 112, д. 1448, л. 957).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_DK@",
+        "@I_PECH_AA@"
+      ],
+      "spouses": [],
+      "children": []
     },
     "@I_TRISH_KHR@": {
       "id": "@I_TRISH_KHR@",
       "name": "Христина Ильинична Тришина",
       "sex": "F",
       "birthDate": "",
-      "birthPlace": "",
+      "birthPlace": "с. Кочелаево, Мордовия",
       "birthYear": "",
       "deathDate": "",
       "deathPlace": "",
@@ -3730,7 +4504,7 @@ window.FAMILY_DATA = {
       "name": "Елизавета Ильинична Тришина",
       "sex": "F",
       "birthDate": "",
-      "birthPlace": "",
+      "birthPlace": "с. Кочелаево, Мордовия",
       "birthYear": "",
       "deathDate": "",
       "deathPlace": "",
@@ -3756,7 +4530,7 @@ window.FAMILY_DATA = {
       "name": "Мария Ильинична Тришина",
       "sex": "F",
       "birthDate": "",
-      "birthPlace": "",
+      "birthPlace": "с. Кочелаево, Мордовия",
       "birthYear": "",
       "deathDate": "",
       "deathPlace": "",
@@ -3781,17 +4555,17 @@ window.FAMILY_DATA = {
       "id": "@I_TRISH_PAV@",
       "name": "Павел Ильич Тришин",
       "sex": "M",
-      "birthDate": "",
-      "birthPlace": "",
-      "birthYear": "",
-      "deathDate": "",
-      "deathPlace": "",
-      "deathYear": "",
+      "birthDate": "1921",
+      "birthPlace": "с. Кочелаево, Ковылкинский р-н, Мордовия",
+      "birthYear": "1921",
+      "deathDate": "27 июл. 1944",
+      "deathPlace": "д. Хаутавара, Суоярвский р-н, Карелия (погиб в бою)",
+      "deathYear": "1944",
       "branch": "paternal-yumo",
       "status": "confirmed",
       "mystery": false,
-      "occu": "",
-      "story": "Брат Елены Ильиничны Тришиной (из схемы бабушки).",
+      "occu": "ст. сержант, командир взвода 1072 сп 313 сд",
+      "story": "СЕНСАЦИЯ «ПАМЯТИ НАРОДА» (25.12.2026): родной брат Елены Ильиничны Прохоровой (Тришиной)! Призван 20.10.1940 Первомайским РВК г. Петрозаводска; ст. сержант, командир взвода 1072 сп 313 сд, награждён двумя медалями «За боевые заслуги». Погиб 27.07.1944 при освобождении Карелии. В графе родственников указана Прохорова Елена Ильинична, с. Кочелаево — это на 100% раскрыло родовое гнездо Тришиных!",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -4798,7 +5572,8 @@ window.FAMILY_DATA = {
       "husb": "@I_PECH_DK@",
       "wife": "@I_PECH_AA@",
       "chil": [
-        "@I_CHIV_FD@"
+        "@I_CHIV_FD@",
+        "@I_PECH_D_AN@"
       ]
     },
     "@F_CHIV_4@": {
@@ -4806,7 +5581,9 @@ window.FAMILY_DATA = {
       "husb": "@I_PECH_KI@",
       "wife": "@I_PECH_KK@",
       "chil": [
-        "@I_PECH_DK@"
+        "@I_PECH_DK@",
+        "@I_PECH_K_YAK@",
+        "@I_PECH_K_GAV@"
       ]
     },
     "@F_CHIV_5@": {
@@ -4814,7 +5591,12 @@ window.FAMILY_DATA = {
       "husb": "@I_PECH_IG@",
       "wife": "@I_PECH_FM@",
       "chil": [
-        "@I_PECH_KI@"
+        "@I_PECH_KI@",
+        "@I_PECH_I_PEL@",
+        "@I_PECH_AL@",
+        "@I_PECH_I_EM@",
+        "@I_PECH_IV@",
+        "@I_PECH_I_PAR@"
       ]
     },
     "@F_CHIV_6@": {
@@ -4822,7 +5604,15 @@ window.FAMILY_DATA = {
       "husb": "@I_PECH_GE@",
       "wife": "@I_PECH_TI@",
       "chil": [
-        "@I_PECH_IG@"
+        "@I_PECH_IG@",
+        "@I_PECH_G_ANN@",
+        "@I_PECH_G_FIL@",
+        "@I_PECH_G_POR@",
+        "@I_PECH_G_IR@",
+        "@I_PECH_G_EFR@",
+        "@I_PECH_G_NIK@",
+        "@I_PECH_G_FED@",
+        "@I_PECH_G_ALEK@"
       ]
     },
     "@F_CHIV_7@": {
@@ -4830,8 +5620,57 @@ window.FAMILY_DATA = {
       "husb": "@I_PECH_EV@",
       "wife": null,
       "chil": [
-        "@I_PECH_GE@"
+        "@I_PECH_GE@",
+        "@I_PECH_ARS@",
+        "@I_PECH_SIM@"
       ]
+    },
+    "@F_PECH_SIM@": {
+      "id": "@F_PECH_SIM@",
+      "husb": "@I_PECH_SIM@",
+      "wife": null,
+      "chil": [
+        "@I_PECH_SIM_F@",
+        "@I_PECH_SIM_P@"
+      ]
+    },
+    "@F_PECH_AL@": {
+      "id": "@F_PECH_AL@",
+      "husb": "@I_PECH_AL@",
+      "wife": "@I_PECH_AL_W@",
+      "chil": [
+        "@I_PECH_AL_PET@",
+        "@I_PECH_AL_IV@",
+        "@I_PECH_AL_MAX@"
+      ]
+    },
+    "@F_PECH_PET@": {
+      "id": "@F_PECH_PET@",
+      "husb": "@I_PECH_AL_PET@",
+      "wife": null,
+      "chil": [
+        "@I_PECH_GEORG@"
+      ]
+    },
+    "@F_PECH_GEORG@": {
+      "id": "@F_PECH_GEORG@",
+      "husb": "@I_PECH_GEORG@",
+      "wife": "@I_PECH_GEORG_W@",
+      "chil": []
+    },
+    "@F_PECH_AL_IV@": {
+      "id": "@F_PECH_AL_IV@",
+      "husb": "@I_PECH_AL_IV@",
+      "wife": null,
+      "chil": [
+        "@I_PECH_VAS_IV@"
+      ]
+    },
+    "@F_PECH_IV@": {
+      "id": "@F_PECH_IV@",
+      "husb": "@I_PECH_IV@",
+      "wife": "@I_PECH_IV_W@",
+      "chil": []
     },
     "@F_PROKH_MAR@": {
       "id": "@F_PROKH_MAR@",
@@ -5699,6 +6538,49 @@ window.FAMILY_DATA = {
         ]
       },
       "transcription": "Бесценная рукописная схема, открывшая точные даты рождения и смерти прапрадеда Александра Тимофеевича Прохорова (10.11.1910–20.03.1967), прапрабабушки Елены Ильиничны Тришиной (07.07.1910–27.10.1989) и более 20 родственников этой ветви."
+    },
+    {
+      "id": "art-trishin-1944",
+      "title": "Донесение 1944 г. — Павел Ильич Тришин (с. Кочелаево, Мордовия!)",
+      "subtitle": "ЦАМО РФ • 1072 сп 313 сд • 27 июля 1944 • Строка № 187",
+      "date": "1944-07-27",
+      "year": "1944",
+      "category": "Военный документ",
+      "status": "confirmed",
+      "branch": "paternal-yumo",
+      "people": [
+        "@I_TRISH_PAV@",
+        "@I591@",
+        "@I5113@"
+      ],
+      "archive": "ЦАМО РФ / «Память народа» (person-hero109136093 / memorial-chelovek_donesenie1151972448)",
+      "image": "scans/trishin_pavel_1944_kochelaevo.jpg",
+      "facsimile": {
+        "header": "1072 СП 313 СД • ДОНЕСЕНИЕ О ПОТЕРЯХ • 27 ИЮЛЯ 1944 Г. • № 187",
+        "fields": [
+          [
+            "ФИО и звание",
+            "Тришин Павел Ильич, ст. сержант, командир взвода (1921 г.р.)"
+          ],
+          [
+            "Место рождения",
+            "Куйбышевская обл. [ныне Мордовия], Ковылкинский р-н, с. Кочелаево"
+          ],
+          [
+            "Призван",
+            "20.10.1940, Первомайский РВК, г. Петрозаводск, КФССР"
+          ],
+          [
+            "Награды и судьба",
+            "2 медали «За боевые заслуги»; погиб 27.07.1944 у д. Хаутавара (Суоярвский р-н, Карелия)"
+          ],
+          [
+            "Родственник (кол. 12–13)",
+            "Прохорова Елена Ильинична — с. Кочелаево, Ковылкинский р-н!!"
+          ]
+        ]
+      },
+      "transcription": "Сенсационное открытие по папиной линии: родной брат прапрабабушки Елены Ильиничны Прохоровой (Тришиной) был призван из Петрозаводска и погиб при освобождении Карелии, а запись в колонке 12–13 на 100% раскрыла родовое гнездо Тришиных (и Прохоровых) — старинное село Кочелаево в Мордовии!"
     }
   ],
   "timeline": [
@@ -6095,6 +6977,21 @@ window.FAMILY_DATA = {
       "desc": "Муж Анастасии Яковлевны Мичковой пропал без вести в апреле 1944 года. В том же году две сестры Мичковы из деревни Посад оказались записаны почти рядом — на строках № 96 и № 98 списка потерь Подпорожского РВК."
     },
     {
+      "year": 1944,
+      "date": "27 июля 1944",
+      "epoch": "Свирско-Петрозаводская операция • Освобождение Карелии",
+      "title": "Гибель Павла Ильича Тришина (1921) и раскрытие родового гнезда в Кочелаево",
+      "place": "д. Хаутавара, Суоярвский р-н, Карелия (родом из с. Кочелаево, Мордовия)",
+      "branch": "paternal-yumo",
+      "status": "confirmed",
+      "people": [
+        "@I_TRISH_PAV@",
+        "@I591@"
+      ],
+      "artifactId": "art-trishin-1944",
+      "desc": "Старший сержант 1072-го стрелкового полка 313-й дивизии (призван из Петрозаводска, дважды награждён медалью «За боевые заслуги») погиб при освобождении Карелии. В его донесении записана сестра Прохорова Елена Ильинична и их родное село Кочелаево (Ковылкинский р-н, Мордовия)!"
+    },
+    {
       "year": 1947,
       "date": "1947–1955",
       "epoch": "Послевоенный голод • Указ от 4 июня 1947 года",
@@ -6342,6 +7239,21 @@ window.FAMILY_DATA = {
         "@I588@"
       ],
       "desc": "Ареал финской фамилии Humalainen — возможное родство с веткой Виктора Юмолайнена."
+    },
+    {
+      "id": "pl-kochelaevo",
+      "name": "с. Кочелаево",
+      "region": "Ковылкинский р-н, Мордовия",
+      "lat": 54.0267,
+      "lng": 43.7889,
+      "branch": "paternal-yumo",
+      "people": [
+        "@I591@",
+        "@I_TRISH_PAV@",
+        "@I5113@",
+        "@I5112@"
+      ],
+      "desc": "Родовое гнездо Тришиных (и, вероятно, Прохоровых), 100% подтверждённое по фронтовому донесению 1944 года на Павла Ильича Тришина (1921–1944), где указана его сестра Прохорова Елена Ильинична."
     }
   ],
   "routes": [
@@ -6352,6 +7264,14 @@ window.FAMILY_DATA = {
       "branch": "maternal-kochurov",
       "label": "Николай Кочуров: Ульяновская обл. → война/плен → пос. Колово",
       "years": "1920 → ~1946"
+    },
+    {
+      "id": "rt-trishiny",
+      "from": "pl-kochelaevo",
+      "to": "pl-ptz",
+      "branch": "paternal-yumo",
+      "label": "Тришины и Прохоровы: с. Кочелаево (Мордовия) → Петрозаводск",
+      "years": "1910–1940"
     },
     {
       "id": "rt-chiveleva-1",
