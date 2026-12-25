@@ -2,9 +2,9 @@ window.FAMILY_DATA = {
   "rootId": "@I51@",
   "generatedAt": "25.12.2026",
   "stats": {
-    "totalPeople": 192,
-    "totalFamilies": 74,
-    "totalArtifacts": 29,
+    "totalPeople": 194,
+    "totalFamilies": 76,
+    "totalArtifacts": 30,
     "totalPlaces": 12,
     "totalInquiries": 14
   },
@@ -3908,7 +3908,7 @@ window.FAMILY_DATA = {
       "status": "confirmed",
       "mystery": false,
       "occu": "",
-      "story": "Сын Григория Евсеева (15 лет в 1780 г., 33 года в 1800 г., Двор № 41).",
+      "story": "Сын Григория Евсеева (15 лет в 1780 г., 33 года в 1800 г., Двор № 41). В брачной записи дочери Матроны от 15.02.1829 (ЦГИА СПб ф. 19, оп. 124, д. 411, л. 130) прямо записан «Перфилий Григорьев Печенов»!",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -3916,6 +3916,33 @@ window.FAMILY_DATA = {
       "parents": [
         "@I_PECH_GE@",
         "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": [
+        "@I_PECH_POR_M@"
+      ]
+    },
+    "@I_PECH_POR_M@": {
+      "id": "@I_PECH_POR_M@",
+      "name": "Матрона Перфиловна Печенова",
+      "sex": "F",
+      "birthDate": "ок. 1805–1811",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1805",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Дочь Перфилия Григорьевича Печенова; венчалась 15 февраля 1829 г. с Иваном Прохоровым (д. Каменка), поручители — её двоюродные братья Александр и Константин Родионовичи Печеновы (ЦГИА СПб ф. 19, оп. 124, д. 411, л. 130).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_G_POR@"
       ],
       "spouses": [],
       "children": []
@@ -3968,6 +3995,33 @@ window.FAMILY_DATA = {
       "parents": [
         "@I_PECH_GE@",
         "@I_PECH_TI@"
+      ],
+      "spouses": [],
+      "children": [
+        "@I_PECH_EFR_Y@"
+      ]
+    },
+    "@I_PECH_EFR_Y@": {
+      "id": "@I_PECH_EFR_Y@",
+      "name": "Яков Ефремович Печенов",
+      "sex": "M",
+      "birthDate": "ок. 1800–1810",
+      "birthPlace": "с. Большое Пулково",
+      "birthYear": "1800",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "maternal-kochurov",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Двоюродный брат Константина Иродионовича; поручитель на свадьбе Матроны Перфиловны Печеновой 15.02.1829 (д. 411, л. 130).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_PECH_G_EFR@"
       ],
       "spouses": [],
       "children": []
@@ -5938,6 +5992,22 @@ window.FAMILY_DATA = {
         "@I_BRYUSH_AI@"
       ]
     },
+    "@F_PECH_POR@": {
+      "id": "@F_PECH_POR@",
+      "husb": "@I_PECH_G_POR@",
+      "wife": null,
+      "chil": [
+        "@I_PECH_POR_M@"
+      ]
+    },
+    "@F_PECH_EFR@": {
+      "id": "@F_PECH_EFR@",
+      "husb": "@I_PECH_G_EFR@",
+      "wife": null,
+      "chil": [
+        "@I_PECH_EFR_Y@"
+      ]
+    },
     "@F_PECH_SIM@": {
       "id": "@F_PECH_SIM@",
       "husb": "@I_PECH_SIM@",
@@ -7109,6 +7179,43 @@ window.FAMILY_DATA = {
         ]
       },
       "transcription": "Ещё одно железное подтверждение единства двойной фамилии в 1857 году: жених записан «Чевилев», а его родной отец и брат-поручители — «Печеновы»."
+    },
+    {
+      "id": "art-pulkovo-1829-wedding",
+      "title": "Венчание Матроны Перфиловны Печеновой (1829) — доказательство XVIII века!",
+      "subtitle": "ЦГИА СПб, Ф. 19, оп. 124, д. 411, л. 130 (кадр 148) • 15 февраля 1829",
+      "date": "1829-02-15",
+      "year": "1829",
+      "category": "Метрическая книга (ЦГИА СПб)",
+      "status": "confirmed",
+      "branch": "maternal-kochurov",
+      "people": [
+        "@I_PECH_G_POR@",
+        "@I_PECH_POR_M@",
+        "@I_PECH_AL@",
+        "@I_PECH_KI@",
+        "@I_PECH_EFR_Y@"
+      ],
+      "archive": "ЦГИА СПб, Ф. 19, оп. 124, д. 411, л. 130, зап. № 9",
+      "image": "scans/pulkovo_1829_pechenov_wedding.jpg",
+      "facsimile": {
+        "header": "СМОЛЕНСКАЯ ЦЕРКОВЬ С. ПУЛКОВО • 15 ФЕВРАЛЯ 1829 Г. • БРАК № 9",
+        "fields": [
+          [
+            "Невеста",
+            "Большого Пулкова крестьянина Перфилия Григорьева Печенова дочь девица Матрона Перфилова"
+          ],
+          [
+            "Жених",
+            "Деревни Каменки крестьянин Иван Прохоров"
+          ],
+          [
+            "Поручители",
+            "Александр Родионов, Константин Родионов и Яков Ефремов (двоюродные братья невесты!)"
+          ]
+        ]
+      },
+      "transcription": "Ключевое связующее доказательство XVIII→XIX веков: родной брат Иродиона (сын Григория Евсеева 1732 г.р.) прямо записан с фамилией «Перфилий Григорьев Печенов», а поручителями на свадьбе его дочери стоят сыновья Иродиона — Александр и Константин!"
     }
   ],
   "timeline": [
