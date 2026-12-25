@@ -41,7 +41,7 @@
     view: 'tree',
     treeMode: 'fan',
     centerId: BASE.rootId,
-    maxGen: 5,
+    maxGen: 10,
     mysteryMode: false,
     zoom: 1, panX: 0, panY: 0,
     selectedPersonId: null,
@@ -56,7 +56,8 @@
     mapInstance: null,
     routeLayer: null,
     markers: {},
-    scanZoom: 1
+    scanZoom: 1,
+    lightboxShowFacsimile: false
   };
 
   function updatePeopleCount() {
@@ -193,15 +194,67 @@
     fanRoot.innerHTML = '';
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const nodes = collectAncestors(state.centerId, state.maxGen);
-    const ringRadii = [0, 74, 150, 232, 326, 428, 536];
+    const actualMaxGen = Math.max(3, ...nodes.map(n => n.gen));
+    const displayMaxGen = Math.min(state.maxGen, actualMaxGen);
+    const ringRadii = [0, 72, 146, 224, 308, 396, 486, 578, 672, 768, 866, 966];
+    const outerR = ringRadii[displayMaxGen + 1] || 966;
+    const vb = outerR + 48;
+    document.getElementById('fanSvg').setAttribute('viewBox', `${-vb} ${-vb} ${vb * 2} ${vb * 2}`);
 
-    for (let g = 1; g <= state.maxGen; g++) {
+    for (let g = 1; g <= displayMaxGen; g++) {
       const circle = document.createElementNS(SVG_NS, 'circle');
       circle.setAttribute('r', ringRadii[g + 1]);
       circle.setAttribute('fill', 'none');
-      circle.setAttribute('stroke', '#E5DFD3');
-      circle.setAttribute('stroke-dasharray', '3 5');
+      circle.setAttribute('stroke', g >= 6 ? '#E8DFCF' : '#E5DFD3');
+      circle.setAttribute('stroke-dasharray', g >= 6 ? '2 6' : '3 5');
       fanRoot.appendChild(circle);
+
+      if (g >= 5) {
+        const gl = document.createElementNS(SVG_NS, 'text');
+        gl.setAttribute('x', 0);
+        gl.setAttribute('y', -(ringRadii[g + 1] - 10));
+        gl.setAttribute('text-anchor', 'middle');
+        gl.setAttribute('fill', '#B3A896');
+        gl.setAttribute('font-size', '11');
+        gl.setAttribute('font-family', 'Inter, sans-serif');
+        gl.textContent = g === 10 ? 'Пок. 10 • ~1695 г.' : `Пок. ${g}`;
+        fanRoot.appendChild(gl);
+      }
+    }
+
+    // Group nodes by generation to compute clean, non-overlapping arcs on outer rings (gen >= 5)
+    const byGen = {};
+    nodes.forEach(n => { (byGen[n.gen] = byGen[n.gen] || []).push(n); });
+    const computedAngles = {};
+
+    for (let g = 1; g <= displayMaxGen; g++) {
+      const list = (byGen[g] || []).sort((a, b) => a.idx - b.idx);
+      const count = Math.pow(2, g);
+      const rawStep = 360 / count;
+      if (g <= 4) {
+        list.forEach(n => {
+          computedAngles[n.id + '_' + g] = { startA: n.idx * rawStep + 0.35, endA: (n.idx + 1) * rawStep - 0.35 };
+        });
+      } else {
+        // Adaptive readable sector width for deep historical generations (gen 5..10)
+        const minSpan = g === 5 ? 16 : g === 6 ? 18 : 22;
+        const placed = list.map(n => {
+          const mid = (n.idx + 0.5) * rawStep;
+          const span = Math.max(rawStep - 0.7, minSpan);
+          return { n, startA: mid - span / 2, endA: mid + span / 2, mid };
+        });
+        for (let i = 1; i < placed.length; i++) {
+          const gap = 0.8;
+          if (placed[i].startA < placed[i - 1].endA + gap) {
+            const shift = (placed[i - 1].endA + gap) - placed[i].startA;
+            placed[i].startA += shift;
+            placed[i].endA += shift;
+          }
+        }
+        placed.forEach(it => {
+          computedAngles[it.n.id + '_' + g] = { startA: it.startA, endA: it.endA };
+        });
+      }
     }
 
     nodes.forEach(node => {
@@ -239,18 +292,17 @@
         t2.textContent = parts[2] || (p.birthYear ? 'р. ' + p.birthYear : '');
         gEl.appendChild(t2);
       } else {
-        const count = Math.pow(2, node.gen);
-        const step = 360 / count;
-        const startA = node.idx * step + 0.35;
-        const endA = (node.idx + 1) * step - 0.35;
+        const ang = computedAngles[p.id + '_' + node.gen];
+        if (!ang) return;
+        const { startA, endA } = ang;
         const rIn = ringRadii[node.gen] + 2;
         const rOut = ringRadii[node.gen + 1] - 2;
 
         const path = document.createElementNS(SVG_NS, 'path');
         path.setAttribute('d', arcPath(rIn, rOut, startA, endA));
-        path.setAttribute('fill', meta.fill);
-        path.setAttribute('stroke', '#FAF8F4');
-        path.setAttribute('stroke-width', '1.5');
+        path.setAttribute('fill', node.gen >= 5 ? '#F3E5CC' : meta.fill);
+        path.setAttribute('stroke', node.gen >= 5 ? '#C5A87E' : '#FAF8F4');
+        path.setAttribute('stroke-width', node.gen >= 5 ? '1.8' : '1.5');
         gEl.appendChild(path);
 
         const midA = (startA + endA) / 2;
@@ -258,16 +310,16 @@
         const pos = polarToCartesian(midR, midA);
         const textG = document.createElementNS(SVG_NS, 'g');
         let rot = midA;
-        if (node.gen >= 4) { rot = midA - 90; if (midA > 180) rot = midA + 90; }
+        if (node.gen >= 4 && node.gen <= 4) { rot = midA - 90; if (midA > 180) rot = midA + 90; }
         else { if (midA > 90 && midA < 270) rot = midA + 180; }
         textG.setAttribute('transform', `translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
 
-        const fontSize = node.gen <= 2 ? 12 : node.gen === 3 ? 10.5 : node.gen === 4 ? 9.5 : 8.5;
-        const maxLen = node.gen <= 2 ? 22 : node.gen === 3 ? 18 : 15;
+        const fontSize = node.gen <= 2 ? 12 : node.gen === 3 ? 10.5 : node.gen === 4 ? 9.5 : 11.5;
+        const maxLen = node.gen <= 2 ? 22 : node.gen === 3 ? 18 : node.gen === 4 ? 15 : 22;
         const label = document.createElementNS(SVG_NS, 'text');
         label.setAttribute('class', 'fan-label');
         label.setAttribute('text-anchor', 'middle'); label.setAttribute('dominant-baseline', 'central');
-        label.setAttribute('y', p.birthYear || p.deathYear ? -5.5 : 0);
+        label.setAttribute('y', p.birthYear || p.deathYear ? -6.5 : 0);
         label.setAttribute('fill', meta.ink); label.setAttribute('font-size', fontSize);
         label.textContent = shortName(p.name, maxLen);
         textG.appendChild(label);
@@ -276,8 +328,8 @@
           const yr = document.createElementNS(SVG_NS, 'text');
           yr.setAttribute('class', 'fan-sublabel');
           yr.setAttribute('text-anchor', 'middle'); yr.setAttribute('dominant-baseline', 'central');
-          yr.setAttribute('y', 6.5); yr.setAttribute('fill', meta.ink);
-          yr.setAttribute('font-size', Math.max(7.5, fontSize - 1.5));
+          yr.setAttribute('y', 7.5); yr.setAttribute('fill', meta.ink);
+          yr.setAttribute('font-size', Math.max(8, fontSize - 1.5));
           yr.textContent = `${p.birthYear || '?'}–${p.deathYear || ''}`.replace(/–$/, '');
           textG.appendChild(yr);
         }
@@ -286,7 +338,7 @@
           const hPos = polarToCartesian(rOut - 8, midA);
           const dot = document.createElementNS(SVG_NS, 'circle');
           dot.setAttribute('cx', hPos.x.toFixed(1)); dot.setAttribute('cy', hPos.y.toFixed(1));
-          dot.setAttribute('r', '3.5'); dot.setAttribute('fill', '#8C4A32');
+          dot.setAttribute('r', '4'); dot.setAttribute('fill', '#8C4A32');
           gEl.appendChild(dot);
         }
         gEl.appendChild(textG);
@@ -312,31 +364,47 @@
     if (!focus) return;
     document.getElementById('classicFocusName').textContent = focus.name;
 
-    const parents = (focus.parents || []).map(id => ({ id, role: PEOPLE[id]?.sex === 'F' ? 'Мать' : 'Отец' }));
-    const grandparents = [];
-    parents.forEach(pr => {
-      (PEOPLE[pr.id]?.parents || []).forEach(gp => grandparents.push({ id: gp, role: 'Дед / Бабушка' }));
-    });
-    const greatGrandparents = [];
-    grandparents.forEach(gp => {
-      (PEOPLE[gp.id]?.parents || []).forEach(ggp => greatGrandparents.push({ id: ggp, role: 'Прадед / Прабабушка' }));
-    });
+    const genNames = {
+      1: 'Родители, дяди и тёти (+1)',
+      2: 'Дедушки и бабушки (+2)',
+      3: 'Прадеды и прабабушки (+3)',
+      4: 'Прапрадеды и прапрабабушки (+4)',
+      5: 'Поколение +5 (XIX век)',
+      6: 'Поколение +6 (1830-е гг.)',
+      7: 'Поколение +7 (1800-е гг.)',
+      8: 'Поколение +8 (1760-е гг.)',
+      9: 'Поколение +9 (1730-е гг.)',
+      10: 'Поколение +10 (эпоха Петра I, ~1695 г.)'
+    };
 
+    const parents = (focus.parents || []).map(id => ({ id, role: PEOPLE[id]?.sex === 'F' ? 'Мать' : 'Отец' }));
     const parentSiblings = [];
     parents.forEach(pr => {
       getSiblings(pr.id).forEach(s => parentSiblings.push({ id: s, role: 'Дядя / Тётя' }));
     });
 
+    const ancBands = [];
+    let currIds = parents.map(x => x.id);
+    ancBands.push({ title: genNames[1], items: [...parents, ...parentSiblings] });
+    for (let g = 2; g <= 10; g++) {
+      const next = [];
+      currIds.forEach(cid => {
+        (PEOPLE[cid]?.parents || []).forEach(pid => {
+          next.push({ id: pid, role: PEOPLE[pid]?.sex === 'F' ? 'Прародительница' : 'Прародитель' });
+        });
+      });
+      if (!next.length) break;
+      ancBands.push({ title: genNames[g] || `Поколение +${g}`, items: next });
+      currIds = next.map(x => x.id);
+    }
+
     const selfRow = [{ id: focus.id, role: 'В фокусе', isFocus: true }];
     (focus.spouses || []).forEach(s => selfRow.push({ id: s, role: 'Супруг / Супруга' }));
     getSiblings(focus.id).forEach(s => selfRow.push({ id: s, role: 'Брат / Сестра' }));
-
     const childrenRow = (focus.children || []).map(c => ({ id: c, role: 'Ребёнок' }));
 
     const bands = [
-      { title: 'Прадеды и прабабушки (+3)', items: greatGrandparents },
-      { title: 'Дедушки и бабушки (+2)', items: grandparents },
-      { title: 'Родители, дяди и тёти (+1)', items: [...parents, ...parentSiblings] },
+      ...ancBands.reverse(),
       { title: 'Текущее поколение (супруги, братья и сёстры)', items: selfRow },
       { title: 'Дети (−1)', items: childrenRow }
     ].filter(b => b.items.length > 0);
@@ -669,10 +737,12 @@
   function renderArtifacts() {
     const grid = document.getElementById('artifactsGrid');
     const items = ARTIFACTS.filter(a => state.artifactFilter === 'all' || a.status === state.artifactFilter);
+    const allBtn = document.querySelector('#artifactFilter [data-filter="all"]');
+    if (allBtn) allBtn.textContent = `Все (${ARTIFACTS.length})`;
     grid.innerHTML = items.map(a => {
-      const scanImg = localStorage.getItem('rokin_scan_' + a.id);
+      const scanImg = localStorage.getItem('rokin_scan_' + a.id) || a.image || null;
       const topBlock = scanImg
-        ? `<img class="artifact-thumb" src="${scanImg}" alt="${a.title}" />`
+        ? `<img class="artifact-thumb" src="${scanImg}" alt="${a.title}" loading="lazy" />`
         : `<div class="artifact-preview"><div class="artifact-doc-header">${a.facsimile.header}</div><div>${a.facsimile.fields.slice(0, 3).map(f => `<div class="artifact-doc-row"><strong>${f[0]}:</strong> ${f[1]}</div>`).join('')}</div></div>`;
       return `
         <article class="artifact-card" data-id="${a.id}">
@@ -685,22 +755,24 @@
         </article>
       `;
     }).join('');
-    grid.querySelectorAll('.artifact-card').forEach(c => c.addEventListener('click', () => openLightbox(ARTIFACTS.find(x => x.id === c.dataset.id))));
+    grid.querySelectorAll('.artifact-card').forEach(c => c.addEventListener('click', () => { state.lightboxShowFacsimile = false; openLightbox(ARTIFACTS.find(x => x.id === c.dataset.id)); }));
   }
 
   const lightbox = document.getElementById('lightboxModal');
   function openLightbox(a) {
+    if (!a) return;
     state.scanZoom = 1;
-    const scanImg = localStorage.getItem('rokin_scan_' + a.id);
+    const scanImg = localStorage.getItem('rokin_scan_' + a.id) || a.image || null;
     const left = document.getElementById('lightboxLeft');
-    if (scanImg) {
+    if (scanImg && !state.lightboxShowFacsimile) {
       left.innerHTML = `
         <div class="scan-viewer" id="scanViewer"><img id="scanImgEl" src="${scanImg}" alt="${a.title}" /></div>
         <div class="scan-toolbar">
           <button id="scanZoomOut">−</button>
           <button id="scanZoomReset">100%</button>
           <button id="scanZoomIn">+</button>
-          <label>↻ Заменить скан<input type="file" id="scanUploadInput" accept="image/*" style="display:none;" /></label>
+          <button id="toggleFacBtn">📄 Карточка</button>
+          <label>↻ Заменить<input type="file" id="scanUploadInput" accept="image/*" style="display:none;" /></label>
         </div>
       `;
       const imgEl = document.getElementById('scanImgEl');
@@ -708,6 +780,7 @@
       document.getElementById('scanZoomIn').onclick = () => setZ(state.scanZoom + 0.3);
       document.getElementById('scanZoomOut').onclick = () => setZ(state.scanZoom - 0.3);
       document.getElementById('scanZoomReset').onclick = () => setZ(1);
+      document.getElementById('toggleFacBtn').onclick = () => { state.lightboxShowFacsimile = true; openLightbox(a); };
       document.getElementById('scanViewer').onwheel = e => { e.preventDefault(); setZ(state.scanZoom + (e.deltaY < 0 ? 0.2 : -0.2)); };
     } else {
       left.innerHTML = `
@@ -716,9 +789,13 @@
           ${a.facsimile.fields.map(f => `<div class="fac-row"><span>${f[0]}</span>${f[1]}</div>`).join('')}
         </div>
         <div class="scan-toolbar">
-          <label>+ Загрузить реальный скан / фото<input type="file" id="scanUploadInput" accept="image/*" style="display:none;" /></label>
+          ${scanImg ? '<button id="toggleScanBtn">🖼 Оригинальный скан</button>' : ''}
+          <label>+ Загрузить скан / фото<input type="file" id="scanUploadInput" accept="image/*" style="display:none;" /></label>
         </div>
       `;
+      if (scanImg && document.getElementById('toggleScanBtn')) {
+        document.getElementById('toggleScanBtn').onclick = () => { state.lightboxShowFacsimile = false; openLightbox(a); };
+      }
     }
     document.getElementById('scanUploadInput').addEventListener('change', e => {
       const file = e.target.files[0]; if (!file) return;
@@ -765,6 +842,7 @@
     list.innerHTML = items.map(t => `
       <div class="tl-item">
         <div class="tl-dot ${t.status === 'hypothesis' ? 'hyp' : ''}"></div>
+        ${t.epoch ? `<div class="tl-epoch">${t.epoch}</div>` : ''}
         <div class="tl-meta">
           <span class="tl-date">${t.date}</span>
           <span class="tl-place">• ${t.place}</span>
@@ -772,10 +850,18 @@
         </div>
         <h3>${t.title}</h3>
         <p>${t.desc}</p>
-        <div class="tl-links">${t.people.map(pid => PEOPLE[pid] ? `<button class="person-pill" data-pid="${pid}">${PEOPLE[pid].name}</button>` : '').join('')}</div>
+        ${t.lifeNote ? `<div class="tl-life">${t.lifeNote}</div>` : ''}
+        <div class="tl-links">
+          ${t.people.map(pid => PEOPLE[pid] ? `<button class="person-pill" data-pid="${pid}">${PEOPLE[pid].name}</button>` : '').join('')}
+          ${t.artifactId ? `<button class="tl-scan-btn" data-art="${t.artifactId}">🖼 Оригинальный скан</button>` : ''}
+        </div>
       </div>
     `).join('');
     list.querySelectorAll('.person-pill').forEach(b => b.addEventListener('click', () => openPersonDrawer(b.dataset.pid)));
+    list.querySelectorAll('.tl-scan-btn').forEach(b => b.addEventListener('click', () => {
+      state.lightboxShowFacsimile = false;
+      openLightbox(ARTIFACTS.find(x => x.id === b.dataset.art));
+    }));
   }
 
   // --- Places & Migration Routes Map (OpenStreetMap - NO API KEY + Offline SVG Map!) ---
@@ -970,17 +1056,45 @@
     grid.querySelectorAll('.person-pill').forEach(b => b.addEventListener('click', () => openPersonDrawer(b.dataset.pid)));
   }
 
-  // --- Summary Book View ---
+  // --- Summary Book View (Literary Chronicle with Inline Scans & Historical Reconstructions) ---
   function renderSummary() {
     document.getElementById('summaryTocList').innerHTML = CHAPTERS.map(c => `<a href="#${c.id}" class="toc-link">${c.num}. ${c.title}</a>`).join('');
-    document.getElementById('summaryBook').innerHTML = CHAPTERS.map(c => `
-      <section class="chapter" id="${c.id}">
-        <span class="chapter-num">ГЛАВА ${c.num}</span>
-        <h2>${c.title}</h2>
-        <div class="chapter-sub">${c.subtitle}</div>
-        ${c.body.map(p => `<p>${p}</p>`).join('')}
-      </section>
-    `).join('');
+    document.getElementById('summaryBook').innerHTML = CHAPTERS.map(c => {
+      const epHtml = c.epigraph ? `<blockquote class="chapter-epigraph">${c.epigraph}</blockquote>` : '';
+      const recHtml = c.reconstruction ? `
+        <div class="chapter-reconstruct">
+          <div class="chapter-reconstruct-title">${c.reconstruction.title}</div>
+          ${c.reconstruction.paragraphs.map(p => `<p>${p}</p>`).join('')}
+        </div>
+      ` : '';
+      const scansHtml = (c.scans && c.scans.length) ? `
+        <div class="chapter-scans">
+          ${c.scans.map(sc => `
+            <div class="chapter-scan-card" data-art="${sc.artifactId}">
+              <img src="${sc.image}" alt="${sc.title}" loading="lazy" />
+              <div class="chapter-scan-cap"><strong>${sc.title}</strong>${sc.caption}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+      return `
+        <section class="chapter" id="${c.id}">
+          <span class="chapter-num">ГЛАВА ${c.num}</span>
+          <h2>${c.title}</h2>
+          <div class="chapter-sub">${c.subtitle}</div>
+          ${epHtml}
+          ${c.body.map(p => `<p>${p}</p>`).join('')}
+          ${recHtml}
+          ${scansHtml}
+        </section>
+      `;
+    }).join('');
+    document.getElementById('summaryBook').querySelectorAll('.chapter-scan-card').forEach(card => {
+      card.addEventListener('click', () => {
+        state.lightboxShowFacsimile = false;
+        openLightbox(ARTIFACTS.find(x => x.id === card.dataset.art));
+      });
+    });
   }
 
   // --- Global Quick Search (Ctrl+K) ---
