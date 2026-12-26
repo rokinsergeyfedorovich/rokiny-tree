@@ -15,10 +15,10 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-kicker">СЕМЕЙНЫЙ АРХИВ • 1695–2026 • 10 ПОКОЛЕНИЙ</span>
-      <h1 class="brand-title">Рокины, Кочуровы, Быковы, Шишкуновы</h1>
+      <h1 class="brand-title">Древо Рокиных</h1><button id="findings">Кочелаево ↗</button>
     </div>
     <div class="topbar-actions">
-      <button class="ghost-btn small" id="addPersonGlobalBtn" title="Добавить родственника">+ Персона</button>
+      <button class="ghost-btn small" id="addPersonGlobalBtn" title="Добавить родственника">＋</button>
       <button class="ghost-btn small" id="exportGedcomBtn" title="Скачать обновлённый файл GEDCOM для FamyTale">↓ GEDCOM</button>
       <div class="search-trigger" id="openSearchBtn" title="Быстрый поиск (Ctrl+K)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -34,9 +34,9 @@
     <section id="view-tree" class="view active">
       <div class="tree-toolbar">
         <div class="segmented" id="treeModeToggle">
-          <button class="seg-btn active" data-mode="fan">Веерная диаграмма</button>
-          <button class="seg-btn" data-mode="classic">Семейное древо (ветви)</button>
-          <button class="seg-btn" data-mode="directory">Все персоны (<span id="totalPeopleCount">120</span>)</button>
+          <button class="seg-btn active" data-mode="fan">Веер</button>
+          <button class="seg-btn" data-mode="classic">Ветви</button>
+          <button class="seg-btn" data-mode="directory">Люди (<span id="totalPeopleCount">120</span>)</button>
         </div>
         <div class="fan-controls" id="fanControls">
           <div class="gen-picker" id="genPickerWrap">
@@ -44,14 +44,14 @@
             <button class="chip-btn" data-gen="4">4</button>
             <button class="chip-btn" data-gen="5">5</button>
             <button class="chip-btn" data-gen="7">7</button>
-            <button class="chip-btn active" data-gen="10">Все 10 (до 1695 г.)</button>
+            <button class="chip-btn active" data-gen="10">10</button>
           </div>
           <button class="chip-btn" id="mysteryToggleBtn" title="Подсветить предков с открытыми вопросами и запросами">● Белые пятна</button>
           <button class="ghost-btn small" id="resetCenterBtn" style="display:none;">↺ К Сергею</button>
         </div>
         <div class="branch-legend" id="branchLegend">
           <span class="legend-item"><i class="dot dot-rokin"></i>Рокины</span>
-          <span class="legend-item"><i class="dot dot-yumo"></i>Юмолайнены</span>
+          <span class="legend-item"><i class="dot dot-yumo"></i>Прохоровы</span>
           <span class="legend-item"><i class="dot dot-kochurov"></i>Кочуровы / Чивелевы</span>
           <span class="legend-item"><i class="dot dot-bykov"></i>Быковы / Сенькины</span>
           <span class="legend-item"><i class="dot dot-shishkunov"></i>Шишкуновы / Демидовы</span>
@@ -66,7 +66,7 @@
         <div class="zoom-controls">
           <button id="zoomInBtn" title="Приблизить">+</button>
           <button id="zoomOutBtn" title="Отдалить">−</button>
-          <button id="zoomResetBtn" title="Сбросить масштаб">↺</button>
+          <button id="zoomResetBtn" title="Сбросить масштаб">100%</button>
         </div>
       </div>
 
@@ -228,11 +228,11 @@
     </button>
     <button class="nav-pill" data-view="artifacts">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
-      <span>Артефакты</span>
+      <span>Архив</span>
     </button>
     <button class="nav-pill" data-view="timeline">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M12 7h6M12 12H6M12 17h6"/></svg>
-      <span>Хронология</span>
+      <span>Время</span>
     </button>
     <button class="nav-pill" data-view="places">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
@@ -244,7 +244,7 @@
     </button>
     <button class="nav-pill" data-view="summary">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <span>Летопись</span>
+      <span>Книга</span>
     </button>
   </nav>
 

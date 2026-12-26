@@ -1,5 +1,61 @@
+(function(d){
+const P=d.people,F=d.families,T='@I5115@',M='@I5116@',branch=P[T].branch;
+const books=['6423b314-638d-424a-9bc6-c87f7506b482','a69600b3-38ec-47c4-a9dc-5310b2f4d807','d75df079-7a34-4e93-b7fe-593c4bd320e5','743839e8-3760-412e-9254-f6877cb9702b','2806f7b6-990d-4e74-9df5-05e133dbc4f3'];
+const link=(n,label,b=0)=>'<a target="_blank" rel="noopener" href="https://yandex.ru/archive/catalog/'+books[b]+'/'+n+'">'+label+'</a>';
+const place='Кочелаево, Наровчатский уезд';
+function person(key,name,sex,birthDate,deathDate,story,sources,status='confirmed'){
+ const id='@I_KO_'+key+'@';
+ P[id]={id,name,sex,birthDate,deathDate,birthYear:/^\d{2}\.\d{2}\./.test(birthDate)?birthDate.slice(-4):'',deathYear:deathDate.slice(-4),birthPlace:birthDate.startsWith('0')||birthDate.startsWith('30.')?place:'',deathPlace:deathDate?place:'',branch,status,mystery:status!=='confirmed',story,sources,hypotheses:[],parents:[],children:[],spouses:[],occu:''};return id
+}
+const src=n=>'ЦГАРМ, ф. 57, оп. 4, д. 130, скан '+n;
+const mar=person('MA','Марфа Абрамовна Прохорова','F','ок. 1866–1867','11.07.1892','Первая жена Тимофея. В записи о смерти указаны возраст 25 лет и горячка. Девичья фамилия неизвестна.',[src(49),src(238)]);
+const kos=person('KO','Косьма Тимофеевич Прохоров','M','30.10.1891','','Крещён 31 октября. Восприемники Антон Иванов Прохоров и Наталья Абрамова Купцова.',[src(49)]);
+const st=person('ST','Степан Матвеевич Дудин','M','ок. 1871','19.03.1892','Стефан, сын Матвея Георгиева Дудина. Погребён 21 марта, 20 лет. Сопоставление записей о браке и смерти вероятное.',[src(62),src(217)],'hypothesis');
+const md=person('MD','Матрона Степановна Дудина','F','04.04.1892','','Родители записаны как Степан Матвеев Дудин и Матрона Семёнова. Связь с семьёй Прохоровых установлена косвенно.',[src(135)],'hypothesis');
+const se=person('SE','Семён Тимофеевич Прохоров','M','01.09.1898','','Симеон. Крёстные Николай Семёнов Гущанов и Анна Иванова Саввина. Не путать с сыном Петра Дмитриевича.', ['ЦГАРМ, ф. 57, оп. 5, д. 23, скан 163']);
+function family(id,husb,wife,chil,date){
+ F[id]={id,husb,wife,chil,marr:{date,place}};
+ P[husb].spouses.push(wife);P[wife].spouses.push(husb);
+ for(const k of chil){P[k].parents=[husb,wife];for(const a of [husb,wife])P[a].children.push(k)}
+}
+family('@F_KO_T@',T,mar,[kos],'');family('@F_KO_M@',st,M,[md],'21.01.1891');
+F['@F52@'].chil.push(se);F['@F52@'].marr={date:'18.10.1892',place};P[se].parents=[T,M];for(const id of [T,M])P[id].children.push(se);
+const nik=person('NI','Николай Семёнович Гущанов','M','ок. 1853–1854','05.03.1908','Поручитель Матроны и крёстный её сына. Погребён 7 марта в возрасте 54 лет. Жена Ксения Ивановна, сын Иван по записи 1895 года.',['ЦГАРМ, ф. 57, оп. 5, д. 29, скан 603',src(395)]);
+P[nik].hypotheses=['Возможный брат Матроны. Общие родители пока не установлены.'];
+const updates={
+ [T]:{birthDate:'ок. 1866–1867',birthYear:'',story:'Билетный солдат. С Марфой Абрамовной у него родился Косьма. После смерти Марфы 18 октября 1892 года Тимофей, 25 лет, обвенчался с Матроной Дудиной. Для обоих это был второй брак.'},
+ [M]:{name:'Матрона Семёновна Прохорова (вероятно, ур. Гущанова)',birthDate:'ок. 1868–1872',birthYear:'',story:'В январе 1891 года Матрона Симеонова Гущанова, 19 лет, вышла за Степана Дудина. В октябре 1892 года Матрона Семёнова Дудина, 23 лет, вышла за Тимофея Прохорова. Поручитель Николай Семёнов связывает обе записи. Возраст расходится.'}
+};
+for(const k of [T,M]){Object.assign(P[k],updates[k]);P[k].sources.push(src(186),src(k===M?62:49));}
+P[M].hypotheses.push('Николай Семёнов Гущанов и Марфа Семёновна, жена Владимира Савина, могли быть братом и сестрой Матроны.');
+const art=d.artifacts.find(a=>a.id==='art-kochelaevo-1894-wedding');
+Object.assign(art,{title:'Венчание Тимофея Прохорова и Матроны Дудиной',date:'1892-10-18',year:'1892',transcription:P[T].story+' '+P[M].story});
+art.facsimile.fields[0][1]='Тимофей Петров Прохоров, билетный солдат, 25 лет, второй брак';
+art.facsimile.fields[1][1]='Матрона Семёнова Дудина, государственная крестьянка, 23 года, второй брак';
+for(const c of d.chapters){c.body=c.body.map(p=>p.replace('~1894 г.','18 октября 1892 г.'));for(const a of c.scans||[])if(a.artifactId===art.id)a.title='18 октября 1892 г. · Кочелаево'}
+const body=[
+'<a href="kochelaevo.csv" download>Указатель по селу · 99 записей CSV</a>. Для поиска семей до реформы пригодятся <a href="https://nashipredki.com/archive/gapo-penza/fond-60/opis-4/delo-480" target="_blank" rel="noopener">описание дела 480</a> и <a href="https://arhivpnz.ru/ais/" target="_blank" rel="noopener">правила доступа ГАПО</a>. В деле 1012 листов. Кроме листа 262, в указателе отмечены листы 489 и 515 с отставными военными, 502 и 518 с солдатскими детьми и родителями.',
+'В '+link(337,'записи о крещении Михаила Савина',1)+' за 1890 год рядом стоят два имени. Незамужняя Матрона Семёнова Гущанова и Николай Семёнов Гущанов стали крёстными у Владимира Захарова Савина и Марфы Семёновны.',
+'21 января 1891 года Матрона '+link(62,'вышла за Степана Дудина')+'. За неё поручились Николай Гущанов и Владимир Савин. '+link(217,'19 марта 1892 года умер Стефан')+', 20-летний сын Матвея Георгиева Дудина. Вероятно, это тот же Степан. Спустя 16 дней '+link(135,'родилась дочь Матрона')+'.',
+'В другой семье того же села 30 октября 1891 года '+link(49,'родился Косьма')+'. Его родители — Тимофей Петров Прохоров и Марфа Абрамова. '+link(238,'11 июля 1892 года Марфа умерла')+' от горячки в возрасте 25 лет.',
+'18 октября 1892 года '+link(186,'Тимофей и Матрона обвенчались')+'. Николай записан Гущиновым. Девичья фамилия Гущанова весьма вероятна, хотя в первой записи невесте 19 лет, а менее чем через два года уже 23. Даты приведены по старому стилю.',
+'1 сентября 1898 года родился '+link(163,'Симеон Тимофеевич',2)+'. Крёстным стал Николай Семёнов Гущанов. Не следует переносить на Симеона смерть '+link(232,'одноимённого близнеца из семьи Петра Дмитриева',2)+'.',
+'Николай встречается '+link(229,'уже в 1883 году',4)+'. В '+link(395,'1895 году')+' его жена записана Ксенией Ивановной. Тимофей поручился за '+link(425,'Григория Николаева Гущанова')+' и '+link(471,'Алексея Николаева Гущанова',3)+'. В '+link(80,'1901 году',3)+' Николай и Тимофей вместе поручились за Николая Малахова. '+link(603,'5 марта 1908 года Николай умер',3)+' в возрасте 54 лет. Эти связи не доказывают общего родителя.',
+'Кто были родители? По отчествам известны имена Пётр и Семён. '+link(50,'Пётр Ильин Прохоров')+' и '+link(157,'Пётр Дмитриев Прохоров',2)+' требуют раздельной проверки. У обоих жена записана Евдокией Степановой. Имена матерей Тимофея и Матроны пока неизвестны.',
+'По <a href="https://arhivpnz.ru/nsa/tematicheskie-bazy/" target="_blank" rel="noopener">указателям ГАПО</a> рождения следует искать в фонде 182, описи 5, делах 89, 92, 94, 96 и 98 за 1866–1870 годы. Для Николая — дела 68 и 70 за 1853–1854 годы. Далее нужны исповедная ведомость 1863 года (ф. 182, оп. 1, д. 2055, л. 1–21) и ревизия 1858 года (ф. 60, оп. 4, д. 480, л. 262). Указатель сообщает место хранения, состав семей предстоит проверить.',
+'Более ранние ревизии того же фонда и описи — 1850 год, дело 351, 1834 год, дела 264 и 265, 1811 год, дела 161 и 164. Для 1795 года потребуется сверить границы Троицкого уезда, дело 136. Исповедные ведомости 1837 и 1809 годов — фонд 182, опись 1, дела 1424 и 597.'
+];
+body.push(body.shift());
+d.chapters.push({id:'koch1892',title:'Две семьи в Кочелаеве',num:'VII',subtitle:'Прохоровы, Дудины и Гущановы · 1883–1908',body});
+for(const [date,title,people,n] of [['21.01.1891','Первый брак Матроны Гущановой',[M,st],1],['30.10.1891','Родился Косьма Прохоров',[T,mar,kos],2],['19.03.1892','Умер Стефан Дудин',[st],1],['04.04.1892','Родилась Матрона Дудина',[md,M],1],['11.07.1892','Умерла Марфа Абрамовна',[mar,T],2],['18.10.1892','Венчание Тимофея и Матроны',[T,M],3],['01.09.1898','Родился Симеон Прохоров',[T,M,se],4],['05.03.1908','Умер Николай Гущанов',[nik],5]])d.timeline.push({date,title,people,year:+date.slice(-4),branch,place,desc:body[n],epoch:'Кочелаево',status:'confirmed',artifactId:n===3?art.id:null});
+d.timeline.sort((a,b)=>a.year-b.year);
+d.inquiries.push({id:'inq-forest',archive:'Национальный архив Республики Карелия',date:'24.12.2026',status:'sent',topic:'Фонды лесхозов Карелии. Фёдор Петрович Рокин',people:['@I571@'],note:'Уточнение о сохранности документов по личному составу.',email:'narchive@karelia.ru'});
+d.stats.totalPeople=Object.keys(P).length;d.stats.totalFamilies=Object.keys(F).length;d.stats.totalInquiries=d.inquiries.length;
+})(window.FAMILY_DATA);
 (function () {
   const BASE = window.FAMILY_DATA;
+  // Old local snapshots contain the former base data as well as user edits.
+  const previous = {'@I5115@':'ок. 1869–1870','@I5116@':'ок. 1871–1872'};
   // Clone mutable data and merge localStorage overrides
   const PEOPLE = JSON.parse(JSON.stringify(BASE.people));
   const FAMILIES = JSON.parse(JSON.stringify(BASE.families));
@@ -16,9 +72,18 @@
     const savedFams = JSON.parse(localStorage.getItem('rokin_custom_fams') || '{}');
     Object.keys(savedFams).forEach(k => { FAMILIES[k] = savedFams[k]; });
     const savedInq = JSON.parse(localStorage.getItem('rokin_custom_inquiries') || 'null');
-    if (Array.isArray(savedInq) && savedInq.length) INQUIRIES = savedInq;
+    if (Array.isArray(savedInq) && savedInq.length) INQUIRIES = savedInq.concat(INQUIRIES.filter(i=>!savedInq.some(t=>t.id===i.id)));
   } catch (e) { console.warn('Storage load:', e); }
 
+  for(const [id,date] of Object.entries(previous)){
+    const person=PEOPLE[id],current=BASE.people[id];
+    if(person.birthDate===date){person.birthDate=current.birthDate;person.birthYear=current.birthYear}
+    if(person.name==='Матрона Семёновна Прохорова (Дудина)')person.name=current.name;
+    if(person.story?.includes('~1894/1895')||person.story?.startsWith('Государственная крестьянка с. Кочелаево (23 года на свадьбе'))person.story=current.story;
+    for(const k of ['children','spouses','sources','hypotheses'])person[k]=[...new Set([...(person[k]||[]),...current[k].filter(v=>k==='sources'||k==='hypotheses'||v.startsWith('@I_KO_'))])];
+  }
+  if(!FAMILIES['@F52@'].chil.includes('@I_KO_SE@'))FAMILIES['@F52@'].chil.push('@I_KO_SE@');
+  if(!FAMILIES['@F52@'].marr?.date)FAMILIES['@F52@'].marr=BASE.families['@F52@'].marr;
   function saveCustomData() {
     localStorage.setItem('rokin_custom_people', JSON.stringify(PEOPLE));
     localStorage.setItem('rokin_custom_fams', JSON.stringify(FAMILIES));
@@ -120,31 +185,32 @@
   const fanRoot = document.getElementById('fanRoot');
   const fanViewport = document.getElementById('fanViewport');
   function applyTransform() {
+    document.getElementById('zoomResetBtn').textContent=Math.round(100*state.zoom)+'%';
     fanRoot.setAttribute('transform', `translate(${state.panX}, ${state.panY}) scale(${state.zoom})`);
   }
-  document.getElementById('zoomInBtn').addEventListener('click', () => { state.zoom = Math.min(2.6, state.zoom * 1.18); applyTransform(); });
+  document.getElementById('zoomInBtn').addEventListener('click', () => { state.zoom = Math.min(9, state.zoom * 1.18); applyTransform(); });
   document.getElementById('zoomOutBtn').addEventListener('click', () => { state.zoom = Math.max(0.45, state.zoom / 1.18); applyTransform(); });
   document.getElementById('zoomResetBtn').addEventListener('click', () => { state.zoom = 1; state.panX = 0; state.panY = 0; applyTransform(); });
 
-  let isDragging = false, dragStart = { x: 0, y: 0 };
-  fanViewport.addEventListener('mousedown', e => {
-    if (e.target.closest('.zoom-controls')) return;
-    isDragging = true; dragStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
-  });
-  window.addEventListener('mousemove', e => {
-    if (!isDragging) return;
-    state.panX = e.clientX - dragStart.x;
-    state.panY = e.clientY - dragStart.y;
-    applyTransform();
-  });
-  window.addEventListener('mouseup', () => { isDragging = false; });
-  fanViewport.addEventListener('wheel', e => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.09 : 0.92;
-    state.zoom = Math.max(0.45, Math.min(2.6, state.zoom * factor));
-    applyTransform();
-  }, { passive: false });
-
+  let drag;
+  const svgFan=document.getElementById('fanSvg');
+  const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svgFan.getScreenCTM().inverse());
+  svgFan.onpointerdown=e=>{drag={p:point(e),x:state.panX,y:state.panY}};
+  svgFan.onpointermove=e=>{
+    if(!drag)return;
+    const p=point(e);
+    if(Math.hypot(p.x-drag.p.x,p.y-drag.p.y)<5)return;
+    svgFan.setPointerCapture(e.pointerId);
+    state.panX=drag.x+p.x-drag.p.x;state.panY=drag.y+p.y-drag.p.y;applyTransform();
+  };
+  window.addEventListener('pointerup',()=>drag=null);
+  svgFan.onpointercancel=()=>drag=null;
+  svgFan.addEventListener('wheel',e=>{
+    e.preventDefault();const p=point(e),z=Math.max(.45,Math.min(9,state.zoom*(e.deltaY<0?1.12:1/1.12)));
+    state.panX=p.x-(p.x-state.panX)*z/state.zoom;state.panY=p.y-(p.y-state.panY)*z/state.zoom;
+    state.zoom=z;applyTransform();
+  },{passive:false});
+  document.getElementById('findings').onclick=()=>{switchView('summary');document.getElementById('koch1892').scrollIntoView()};
   // --- Radial Fan Chart (SVG) ---
   function polarToCartesian(r, angleDeg) {
     const rad = (angleDeg - 90) * Math.PI / 180;
@@ -196,67 +262,26 @@
     const nodes = collectAncestors(state.centerId, state.maxGen);
     const actualMaxGen = Math.max(3, ...nodes.map(n => n.gen));
     const displayMaxGen = Math.min(state.maxGen, actualMaxGen);
-    const ringRadii = [0, 72, 146, 224, 308, 396, 486, 578, 672, 768, 866, 966];
+    const ringRadii = [0, 78, 166, 251, 325, 387, 444, 496, 545, 590, 633, 673];
     const outerR = ringRadii[displayMaxGen + 1] || 966;
-    const vb = outerR + 48;
-    document.getElementById('fanSvg').setAttribute('viewBox', `${-vb} ${-vb} ${vb * 2} ${vb * 2}`);
-
-    for (let g = 1; g <= displayMaxGen; g++) {
-      const circle = document.createElementNS(SVG_NS, 'circle');
-      circle.setAttribute('r', ringRadii[g + 1]);
-      circle.setAttribute('fill', 'none');
-      circle.setAttribute('stroke', g >= 6 ? '#E8DFCF' : '#E5DFD3');
-      circle.setAttribute('stroke-dasharray', g >= 6 ? '2 6' : '3 5');
-      fanRoot.appendChild(circle);
-
-      if (g >= 5) {
-        const gl = document.createElementNS(SVG_NS, 'text');
-        gl.setAttribute('x', 0);
-        gl.setAttribute('y', -(ringRadii[g + 1] - 10));
-        gl.setAttribute('text-anchor', 'middle');
-        gl.setAttribute('fill', '#B3A896');
-        gl.setAttribute('font-size', '11');
-        gl.setAttribute('font-family', 'Inter, sans-serif');
-        gl.textContent = g === 10 ? 'Пок. 10 • ~1695 г.' : `Пок. ${g}`;
-        fanRoot.appendChild(gl);
-      }
+    const svg=document.getElementById('fanSvg');
+    // Allocate wider sectors to lines with more known ancestors.
+    const slots=new Map(nodes.map(n=>[n.gen+':'+n.idx,n]));
+    const children=n=>[0,1].map(i=>slots.get((n.gen+1)+':'+(2*n.idx+i))).filter(Boolean);
+    function weight(n){return n.weight=Math.max(1,children(n).reduce((a,b)=>a+weight(b),0));}
+    if(!nodes.length)return;
+    weight(nodes[0]);
+    function spread(n,a,b){
+      n.startA=a+.09;n.endA=b-.09;
+      const kids=children(n);
+      const total=kids.reduce((v,k)=>v+Math.sqrt(k.weight),0);
+      let x=a;
+      for(const k of kids){const y=x+(b-a)*Math.sqrt(k.weight)/total;spread(k,x,y);x=y}
     }
-
-    // Group nodes by generation to compute clean, non-overlapping arcs on outer rings (gen >= 5)
-    const byGen = {};
-    nodes.forEach(n => { (byGen[n.gen] = byGen[n.gen] || []).push(n); });
-    const computedAngles = {};
-
-    for (let g = 1; g <= displayMaxGen; g++) {
-      const list = (byGen[g] || []).sort((a, b) => a.idx - b.idx);
-      const count = Math.pow(2, g);
-      const rawStep = 360 / count;
-      if (g <= 4) {
-        list.forEach(n => {
-          computedAngles[n.id + '_' + g] = { startA: n.idx * rawStep + 0.35, endA: (n.idx + 1) * rawStep - 0.35 };
-        });
-      } else {
-        // Adaptive readable sector width for deep historical generations (gen 5..10)
-        const minSpan = g === 5 ? 16 : g === 6 ? 18 : 22;
-        const placed = list.map(n => {
-          const mid = (n.idx + 0.5) * rawStep;
-          const span = Math.max(rawStep - 0.7, minSpan);
-          return { n, startA: mid - span / 2, endA: mid + span / 2, mid };
-        });
-        for (let i = 1; i < placed.length; i++) {
-          const gap = 0.8;
-          if (placed[i].startA < placed[i - 1].endA + gap) {
-            const shift = (placed[i - 1].endA + gap) - placed[i].startA;
-            placed[i].startA += shift;
-            placed[i].endA += shift;
-          }
-        }
-        placed.forEach(it => {
-          computedAngles[it.n.id + '_' + g] = { startA: it.startA, endA: it.endA };
-        });
-      }
-    }
-
+    spread(nodes[0],-103,103);
+    const edges=nodes.flatMap(n=>[n.startA,n.endA].map(a=>polarToCartesian(ringRadii[n.gen+1],a).x));
+    const left=Math.min(...edges)-38,right=Math.max(...edges)+38;
+    svg.setAttribute('viewBox',[left,-outerR-25,right-left,Math.max(outerR+112,outerR+Math.max(...nodes.map(n=>polarToCartesian(ringRadii[n.gen+1],Math.max(Math.abs(n.startA),Math.abs(n.endA))).y))+50)].join(' '));
     nodes.forEach(node => {
       const p = node.person;
       const meta = BRANCH_META[p.branch] || BRANCH_META.other;
@@ -267,6 +292,8 @@
         else if (node.gen > 0) cls += ' dimmed';
       }
       gEl.setAttribute('class', cls);
+      const title=document.createElementNS(SVG_NS,'title');title.textContent=p.name+' '+(p.birthDate||'');gEl.append(title);
+      gEl.setAttribute('tabindex','0');gEl.setAttribute('role','button');gEl.onkeydown=e=>{if(e.key==='Enter')openPersonDrawer(p.id)};
       gEl.addEventListener('click', () => openPersonDrawer(p.id));
 
       if (node.gen === 0) {
@@ -292,7 +319,7 @@
         t2.textContent = parts[2] || (p.birthYear ? 'р. ' + p.birthYear : '');
         gEl.appendChild(t2);
       } else {
-        const ang = computedAngles[p.id + '_' + node.gen];
+        const ang = node;
         if (!ang) return;
         const { startA, endA } = ang;
         const rIn = ringRadii[node.gen] + 2;
@@ -300,8 +327,8 @@
 
         const path = document.createElementNS(SVG_NS, 'path');
         path.setAttribute('d', arcPath(rIn, rOut, startA, endA));
-        path.setAttribute('fill', node.gen >= 5 ? '#F3E5CC' : meta.fill);
-        path.setAttribute('stroke', node.gen >= 5 ? '#C5A87E' : '#FAF8F4');
+        path.setAttribute('fill', meta.fill);
+        path.setAttribute('stroke', '#faf9f4');
         path.setAttribute('stroke-width', node.gen >= 5 ? '1.8' : '1.5');
         gEl.appendChild(path);
 
@@ -309,9 +336,7 @@
         const midR = (rIn + rOut) / 2;
         const pos = polarToCartesian(midR, midA);
         const textG = document.createElementNS(SVG_NS, 'g');
-        let rot = midA;
-        if (node.gen >= 4 && node.gen <= 4) { rot = midA - 90; if (midA > 180) rot = midA + 90; }
-        else { if (midA > 90 && midA < 270) rot = midA + 180; }
+        let rot=midA>90?midA-180:midA< -90?midA+180:midA;
         textG.setAttribute('transform', `translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
 
         const fontSize = node.gen <= 2 ? 12 : node.gen === 3 ? 10.5 : node.gen === 4 ? 9.5 : 11.5;
@@ -321,7 +346,12 @@
         label.setAttribute('text-anchor', 'middle'); label.setAttribute('dominant-baseline', 'central');
         label.setAttribute('y', p.birthYear || p.deathYear ? -6.5 : 0);
         label.setAttribute('fill', meta.ink); label.setAttribute('font-size', fontSize);
-        label.textContent = shortName(p.name, maxLen);
+        const span=(endA-startA)*Math.PI/180*rIn;
+        label.textContent=shortName(p.name,maxLen);
+        const size=Math.min(18,span/(label.textContent.length*.63));
+        label.setAttribute('font-size',size);
+        if(size<8){label.textContent=p.name.split(' ')[0];label.setAttribute('font-size',Math.min(10,span/(label.textContent.length*.65)))}
+        if(span<34)textG.style.display='none';
         textG.appendChild(label);
 
         if (p.birthYear || p.deathYear) {
@@ -334,7 +364,7 @@
           textG.appendChild(yr);
         }
 
-        if (isMystery(p)) {
+        if (state.mysteryMode && isMystery(p)) {
           const hPos = polarToCartesian(rOut - 8, midA);
           const dot = document.createElementNS(SVG_NS, 'circle');
           dot.setAttribute('cx', hPos.x.toFixed(1)); dot.setAttribute('cy', hPos.y.toFixed(1));
