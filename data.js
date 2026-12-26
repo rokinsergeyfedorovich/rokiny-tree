@@ -2,7 +2,7 @@ window.FAMILY_DATA = {
   "rootId": "@I51@",
   "generatedAt": "25.12.2026",
   "stats": {
-    "totalPeople": 214,
+    "totalPeople": 216,
     "totalFamilies": 81,
     "totalArtifacts": 36,
     "totalPlaces": 12,
@@ -5229,7 +5229,8 @@ window.FAMILY_DATA = {
       "children": [
         "@I5113@",
         "@I_TRISH_FED@",
-        "@I_TRISH_AL2@"
+        "@I_TRISH_AL2@",
+        "@I_TRISH_VAS@"
       ]
     },
     "@I_TRISH_FED@": {
@@ -5246,7 +5247,32 @@ window.FAMILY_DATA = {
       "status": "confirmed",
       "mystery": false,
       "occu": "запасный солдат",
-      "story": "Запасный солдат, родной брат Ильи Алексеевича, крёстный отец Елены Ильиничны (1910, д. 908, скан 145).",
+      "story": "Запасный солдат, родной брат Ильи Алексеевича; крёстный отец Христины (1907), Елены (1910) и Елизаветы (1911) Ильиничных Тришиных (ЦГА Мордовии Ф. 57).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I_TRISH_ALEK@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_TRISH_VAS@": {
+      "id": "@I_TRISH_VAS@",
+      "name": "Василий Алексеевич Тришин",
+      "sex": "M",
+      "birthDate": "ок. 1880–1890",
+      "birthPlace": "с. Кочелаево",
+      "birthYear": "1880",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "paternal-yumo",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "крестьянин с. Кочелаево",
+      "story": "Родной брат Ильи Алексеевича; жена Анастасия Михайлова (ЦГА Мордовии Ф. 57, оп. 4, д. 1095, скан 323, 1912 г.).",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -5363,9 +5389,9 @@ window.FAMILY_DATA = {
       "id": "@I_TRISH_KHR@",
       "name": "Христина Ильинична Тришина",
       "sex": "F",
-      "birthDate": "",
-      "birthPlace": "с. Кочелаево, Мордовия",
-      "birthYear": "",
+      "birthDate": "23 июля 1907",
+      "birthPlace": "с. Кочелаево, Наровчатский уезд",
+      "birthYear": "1907",
       "deathDate": "",
       "deathPlace": "",
       "deathYear": "",
@@ -5373,7 +5399,7 @@ window.FAMILY_DATA = {
       "status": "confirmed",
       "mystery": false,
       "occu": "",
-      "story": "Из рукописной схемы бабушки Натальи Викторовны Рокиной.",
+      "story": "Старшая сестра Елены Ильиничны; родилась 23 июля 1907 г., крёстные — дядя Фёдор Алексеев Тришин и Матрона Иванова Честнова (ЦГА Мордовии, Ф. 57, оп. 5, д. 23, скан 392, зап. № 85).",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -5389,9 +5415,9 @@ window.FAMILY_DATA = {
       "id": "@I_TRISH_ELIZ@",
       "name": "Елизавета Ильинична Тришина",
       "sex": "F",
-      "birthDate": "",
-      "birthPlace": "с. Кочелаево, Мордовия",
-      "birthYear": "",
+      "birthDate": "11 окт. 1911",
+      "birthPlace": "с. Кочелаево, Наровчатский уезд",
+      "birthYear": "1911",
       "deathDate": "",
       "deathPlace": "",
       "deathYear": "",
@@ -5399,7 +5425,7 @@ window.FAMILY_DATA = {
       "status": "confirmed",
       "mystery": false,
       "occu": "",
-      "story": "Из рукописной схемы бабушки Натальи Викторовны Рокиной.",
+      "story": "Младшая сестра Елены Ильиничны; родилась в 1911 г., крёстные — дядя Фёдор Алексеев Тришин и Ольга Николаева Тришина (ЦГА Мордовии, Ф. 57, оп. 4, д. 908, скан 287, зап. № 123).",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -5598,9 +5624,9 @@ window.FAMILY_DATA = {
       "id": "@I_PROKH_ELIZ@",
       "name": "Елизавета Тимофеевна Прохорова",
       "sex": "F",
-      "birthDate": "",
-      "birthPlace": "",
-      "birthYear": "",
+      "birthDate": "15 окт. 1907",
+      "birthPlace": "с. Кочелаево, Наровчатский уезд",
+      "birthYear": "1907",
       "deathDate": "",
       "deathPlace": "",
       "deathYear": "",
@@ -5608,7 +5634,33 @@ window.FAMILY_DATA = {
       "status": "confirmed",
       "mystery": false,
       "occu": "",
-      "story": "Сестра Александра Тимофеевича Прохорова (из схемы бабушки).",
+      "story": "Сестра Александра Тимофеевича Прохорова; родилась 15 октября 1907 г., крёстные — Алексей Иванов Прохоров и Фёкла Варлаамова Васянова (ЦГА Мордовии, Ф. 57, оп. 5, д. 23, скан 405, зап. № 114).",
+      "sources": [
+        "GEDCOM Famytale (семейный архив)"
+      ],
+      "hypotheses": [],
+      "parents": [
+        "@I5115@",
+        "@I5116@"
+      ],
+      "spouses": [],
+      "children": []
+    },
+    "@I_PROKH_STEF@": {
+      "id": "@I_PROKH_STEF@",
+      "name": "Стефан Тимофеевич Прохоров",
+      "sex": "M",
+      "birthDate": "28 дек. ~1901–1903",
+      "birthPlace": "с. Кочелаево, Наровчатский уезд",
+      "birthYear": "1901",
+      "deathDate": "",
+      "deathPlace": "",
+      "deathYear": "",
+      "branch": "other",
+      "status": "confirmed",
+      "mystery": false,
+      "occu": "",
+      "story": "Брат Александра Тимофеевича Прохорова; родился 28 декабря ~1901–1903 гг. (ЦГА Мордовии, Ф. 57, оп. 5, д. 29, скан 69, зап. № 153).",
       "sources": [
         "GEDCOM Famytale (семейный архив)"
       ],
@@ -6676,7 +6728,8 @@ window.FAMILY_DATA = {
       "chil": [
         "@I5113@",
         "@I_TRISH_FED@",
-        "@I_TRISH_AL2@"
+        "@I_TRISH_AL2@",
+        "@I_TRISH_VAS@"
       ]
     },
     "@F_PROKH_PET@": {
